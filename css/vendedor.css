@@ -9,7 +9,7 @@
 .v-header h1 { font-size: 1.15rem; }
 .v-main { max-width: 720px; margin-inline: auto; padding: 1rem; }
 .v-view { display: grid; gap: .9rem; }
-.v-search { min-height: 50px; border-radius: 99px; padding-inline: 1.1rem; font-size: 1rem; }
+.v-search { min-height: 50px; border-radius: var(--radius-sm); padding-inline: 1.1rem; font-size: 1rem; }
 .v-cats { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .3rem; }
 .v-list { display: grid; gap: .6rem; }
 .v-item {
@@ -36,7 +36,7 @@
 }
 .v-nav [role="tab"] span { font-size: 1.35rem; }
 .v-nav [role="tab"][aria-selected="true"] { color: var(--text); }
-.v-nav [role="tab"][aria-selected="true"]::before { content: ""; position: absolute; top: 0; left: 25%; right: 25%; height: 3px; border-radius: 0 0 3px 3px; background: var(--accent); }
+.v-nav [role="tab"][aria-selected="true"]::before { content: ""; position: absolute; top: 0; left: 25%; right: 25%; height: 2px; background: var(--accent); }
 .v-nav .count-badge { position: absolute; top: .35rem; right: calc(50% - 1.6rem); }
 
 .v-camera { position: relative; overflow: hidden; border-radius: var(--radius-md); background: #000; aspect-ratio: 4 / 3; }
