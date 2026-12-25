@@ -11,7 +11,11 @@ export const business = {
   tagline: "La mejor ropa streetwear y deportiva",
   region: "Barquisimeto, Lara · Venezuela",
   address: "C.C. Las Trinitarias, nivel 1, local 24 · Av. Lara, Barquisimeto",
-  mapLink: "https://www.google.com/maps/search/?api=1&query=Barquisimeto+Lara",
+  mapLink: "https://www.google.com/maps/search/?api=1&query=Centro+Comercial+Las+Trinitarias+Barquisimeto",
+  // Lo que se busca en el mapa de la sección Tienda
+  mapQuery: "Centro Comercial Las Trinitarias, Barquisimeto, Lara",
+  // Opcional: clave de la Maps Embed API (Google Cloud). Vacía = mapa embebido sin clave
+  mapsApiKey: "",
   // DEMO: número de ejemplo
   whatsapp: "+58 412-555-0199",
   whatsappLink: "https://wa.me/584125550199",

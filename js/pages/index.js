@@ -49,7 +49,8 @@ const renderStatic = () => {
   $("#hero-region").textContent = business.region
   $("#hero-slogan").textContent = business.slogan + "."
   $("#hero-tagline").textContent = business.tagline + "."
-  ;["#hero-wa", "#footer-wa", "#wa-float"].forEach(s => { $(s).href = business.whatsappLink })
+  ;["#hero-wa", "#footer-wa", "#wa-float", "#about-wa"].forEach(s => { $(s).href = business.whatsappLink })
+  $("#store-map").src = mapEmbedURL()
   $("#footer-ig").href = business.instagramLink
   $("#footer-ig").textContent = `📸 Instagram ${business.instagram}`
   $("#footer-tt").href = business.tiktokLink
@@ -60,6 +61,14 @@ const renderStatic = () => {
   $("#points-rules").textContent = `Cada compra de $${pointsCard.minOrder} o más suma 1 punto cuando confirmamos tu pago. Con ${pointsCard.goal} puntos tienes ${pointsCard.prizeText}.`
   $("#points-prize-short").textContent = `${Math.round(pointsCard.discount * 100)}% off`
   renderPointsGrid(0)
+}
+
+// Con clave usa la Maps Embed API oficial; sin clave, el embebido público de Google Maps
+const mapEmbedURL = () => {
+  const q = encodeURIComponent(business.mapQuery || business.address)
+  return business.mapsApiKey
+    ? `https://www.google.com/maps/embed/v1/place?key=${encodeURIComponent(business.mapsApiKey)}&q=${q}&zoom=16&language=es`
+    : `https://www.google.com/maps?q=${q}&z=16&hl=es&output=embed`
 }
 
 const renderStatus = () => {
