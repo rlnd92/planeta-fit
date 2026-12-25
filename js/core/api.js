@@ -17,9 +17,10 @@ import { sanitizeCart, lineKey } from "./cart.js"
 import { variantKey } from "./format.js"
 import {
   business, defaultSettings, pointsCard, fulfillmentTypes, sellers, stores,
-  categories as defaultCategories
+  categories as defaultCategories, sections, genders, GENDER_IDS, UNISEX, outfitSlots
 } from "../data/data.js"
 import { catalogo } from "../data/catalogo.js"
+import { outfits } from "../data/outfits.js"
 
 const KEYS = {
   products: "pf-products",
@@ -30,7 +31,8 @@ const KEYS = {
   points: "pf-points",
   reviews: "pf-reviews",
   movements: "pf-movements",
-  closures: "pf-closures"
+  closures: "pf-closures",
+  schema: "pf-schema"
 }
 const FIRST_ORDER_NUMBER = 1040
 
@@ -84,27 +86,35 @@ export const getActivePromos = (settings = getSettings(), date = new Date()) =>
 // CATEGORÍAS
 // ========================
 
+const SECTION_IDS = sections.map(s => s.id)
+const validSection = (id) => SECTION_IDS.includes(id) ? id : "otros"
+
+export const getSections = () => sections.map(s => ({ ...s }))
+export const getGenders = () => genders.map(g => ({ ...g }))
+
 export const getCategories = () => {
   const raw = getData(KEYS.categories)
-  return Array.isArray(raw) && raw.length ? raw.filter(c => c && c.id && c.name) : defaultCategories.map(c => ({ ...c }))
+  const list = Array.isArray(raw) && raw.length ? raw.filter(c => c && c.id && c.name) : defaultCategories
+  return list.map(c => ({ ...c, section: validSection(c.section) }))
 }
 
 const writeCategories = (list) => saveData(KEYS.categories, list)
 
-export const addCategory = ({ name, icon }) => {
+export const addCategory = ({ name, icon, section }) => {
   const label = clean(name, 40)
   if (!label) throw new Error("Escribe el nombre de la categoría.")
   const list = getCategories()
   let id = slugify(label) || newId("cat")
   if (list.some(c => c.id === id)) id = `${id}-${list.length + 1}`
-  const category = { id, name: label, icon: clean(icon, 4) || "🏷️" }
+  const category = { id, name: label, icon: clean(icon, 4) || "🏷️", section: validSection(section) }
   writeCategories([...list, category])
   return category
 }
 
 export const updateCategory = (id, changes) => {
   writeCategories(getCategories().map(c => c.id === id
-    ? { ...c, name: clean(changes.name ?? c.name, 40) || c.name, icon: clean(changes.icon ?? c.icon, 4) || c.icon }
+    ? { ...c, name: clean(changes.name ?? c.name, 40) || c.name, icon: clean(changes.icon ?? c.icon, 4) || c.icon,
+        section: validSection(changes.section ?? c.section) }
     : c))
 }
 
@@ -122,6 +132,44 @@ export const moveCategory = (id, delta) => {
   ;[list[i], list[j]] = [list[j], list[i]]
   writeCategories(list)
 }
+
+// ========================
+// MIGRACIÓN DE DATOS GUARDADOS
+// ========================
+// Versión 2: categorías por sección, público (damas/caballeros/niños/unisex) y
+// notas de oferta. Quien abrió la demo antes tiene el formato viejo guardado en
+// el navegador: se convierte una sola vez sin perder stock, precios ni pedidos.
+const SCHEMA_VERSION = 2
+const LEGACY_CATEGORY = { deportiva: "conjuntos" }   // categorías que ya no existen
+
+const migrateStoredData = () => {
+  if (Number(getData(KEYS.schema)) >= SCHEMA_VERSION) return
+  const defaults = new Map(catalogo.map(p => [p.value, p]))
+  const oldCats = getData(KEYS.categories)
+  if (Array.isArray(oldCats)) {
+    // Las categorías que creó el encargado se conservan (en "Otros")
+    const known = new Set([...defaultCategories.map(c => c.id), ...Object.keys(LEGACY_CATEGORY)])
+    const custom = oldCats.filter(c => c?.id && c.name && !known.has(c.id)).map(c => ({ ...c, section: validSection(c.section) }))
+    saveData(KEYS.categories, [...defaultCategories.map(c => ({ ...c })), ...custom])
+  }
+  const raw = getData(KEYS.products)
+  if (Array.isArray(raw)) {
+    const updated = raw.map(p => {
+      const base = defaults.get(p?.value)
+      return {
+        ...p,
+        category: base?.category ?? LEGACY_CATEGORY[p.category] ?? p.category,
+        gender: p.gender ?? base?.gender ?? UNISEX,
+        offerNote: p.offerNote ?? base?.offerNote ?? "",
+        offerSizes: p.offerSizes ?? base?.offerSizes ?? []
+      }
+    })
+    const added = catalogo.filter(p => !raw.some(x => x?.value === p.value)).map(p => structuredClone(p))
+    saveData(KEYS.products, [...updated, ...added])
+  }
+  saveData(KEYS.schema, SCHEMA_VERSION)
+}
+migrateStoredData()
 
 // ========================
 // PRODUCTOS
@@ -143,8 +191,12 @@ export const totalStock = (product) =>
 
 export const stockOf = (product, size, color) => Number(product?.stock?.[variantKey(size, color)]) || 0
 
-const decorate = (p) => ({
+const decorate = (p, cats = getCategories()) => ({
   ...p,
+  gender: GENDER_IDS.includes(p.gender) ? p.gender : UNISEX,
+  offerNote: p.offerNote ?? "",
+  offerSizes: Array.isArray(p.offerSizes) ? p.offerSizes : [],
+  section: cats.find(c => c.id === p.category)?.section ?? "otros",
   totalStock: totalStock(p),
   onSale: Number(p.compareAt) > Number(p.price),
   featured: p.tags.includes("destacado"),
@@ -153,7 +205,7 @@ const decorate = (p) => ({
 })
 
 // Todos los productos, incluidos los agotados (para /admin, /caja e inventario)
-export const getProducts = () => readProducts().map(decorate)
+export const getProducts = () => { const cats = getCategories(); return readProducts().map(p => decorate(p, cats)) }
 
 // Catálogo público: los marcados como agotados no aparecen
 export const getCatalog = () => getProducts().filter(p => !p.soldOut)
@@ -191,15 +243,22 @@ const normalizeProduct = (input, previous = null) => {
     stock[k] = Math.max(0, Math.floor(Number(rawStock[k]) || 0))
   }))
   const compareAt = Number(input.compareAt ?? previous?.compareAt) || null
+  const onSale = Boolean(compareAt && compareAt > price)
+  const gender = input.gender ?? previous?.gender ?? UNISEX
+  if (!GENDER_IDS.includes(gender)) throw new Error("Elige para quién es: damas, caballeros, niños o unisex.")
   return {
     value: previous?.value ?? input.value,
     sku: clean(input.sku ?? previous?.sku, 20).toUpperCase(),
     name,
     brand: clean(input.brand ?? previous?.brand, 40),
     category,
+    gender,
     description: clean(input.description ?? previous?.description, 400),
     price,
-    compareAt: compareAt && compareAt > price ? round2(compareAt) : null,
+    compareAt: onSale ? round2(compareAt) : null,
+    // La nota y las tallas de oferta solo tienen sentido si hay precio anterior
+    offerNote: onSale ? clean(input.offerNote ?? previous?.offerNote, 80) : "",
+    offerSizes: onSale ? list(input.offerSizes ?? previous?.offerSizes).filter(sz => sizes.includes(sz)) : [],
     sizes, colors, stock,
     tags: list(input.tags ?? previous?.tags).filter(t => ["nuevo", "oferta", "destacado", "recomendado"].includes(t)),
     image: clean(input.image ?? previous?.image, 200),
@@ -248,6 +307,34 @@ export const toggleTag = (id, tag) => {
   if (!p) return
   const tags = p.tags.includes(tag) ? p.tags.filter(t => t !== tag) : [...p.tags, tag]
   return updateProduct(id, { tags })
+}
+
+// ========================
+// OFERTAS Y OUTFITS
+// ========================
+
+// Productos en oferta del catálogo público (con su nota breve)
+export const getOffers = () => getCatalog().filter(p => p.onSale)
+
+// ¿El producto sirve para esa pieza del outfit?
+const fitsSlot = (p, slot) =>
+  slot === "medias" ? p.category === "medias"
+  : slot === "calzado" ? p.section === "calzado" && p.category !== "medias"
+  : p.section === slot
+
+// Outfits con sus productos. Se descartan los que perdieron una pieza obligatoria
+// (producto borrado, agotado o movido a otra sección)
+export const getOutfits = () => {
+  const catalog = getCatalog()
+  return outfits.map(o => {
+    const pieces = outfitSlots.map(slot => {
+      const product = catalog.find(p => p.value === o.pieces?.[slot.id])
+      return product && fitsSlot(product, slot.id) ? { slot, product } : null
+    }).filter(Boolean)
+    const complete = outfitSlots.every(slot => slot.optional || pieces.some(x => x.slot.id === slot.id))
+    if (!complete) return null
+    return { ...o, gender: GENDER_IDS.includes(o.gender) ? o.gender : UNISEX, pieces, total: round2(pieces.reduce((a, x) => a + x.product.price, 0)) }
+  }).filter(Boolean)
 }
 
 // ========================
@@ -317,6 +404,15 @@ export const getLowStockProducts = (threshold = getSettings().lowStockThreshold)
 // PRECIOS Y TOTALES (como los calcularía el servidor)
 // ========================
 
+// Precio de una talla. Si la oferta es solo en ciertas tallas (offerSizes),
+// las demás tallas se cobran al precio normal (compareAt)
+export const priceFor = (product, size) => {
+  const sale = Number(product?.compareAt) > Number(product?.price)
+  const limited = sale && Array.isArray(product.offerSizes) && product.offerSizes.length > 0
+  return limited && !product.offerSizes.includes(size) ? Number(product.compareAt) : Number(product?.price)
+}
+export const isOfferSize = (product, size) => Number(product?.compareAt) > Number(product?.price) && priceFor(product, size) === Number(product.price)
+
 // Convierte líneas del carrito en líneas con nombre, precio y stock disponible
 export const priceLines = (cart, list = readProducts()) => {
   const find = (v) => list.find(p => p.value === v) ?? null
@@ -326,8 +422,8 @@ export const priceLines = (cart, list = readProducts()) => {
       key: lineKey(line),
       value: p.value, sku: p.sku, name: p.name, brand: p.brand, category: p.category,
       size: line.size, color: line.color, note: line.note, quantity: line.quantity,
-      unitPrice: p.price,
-      lineTotal: round2(p.price * line.quantity),
+      unitPrice: priceFor(p, line.size),
+      lineTotal: round2(priceFor(p, line.size) * line.quantity),
       available: stockOf(p, line.size, line.color)
     }
   })
