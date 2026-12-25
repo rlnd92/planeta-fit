@@ -7,7 +7,8 @@
 import {
   getSettings, getCatalog, findProduct, getCategories, getBrands, isStoreOpen, getActivePromos,
   computeTotals, submitOrder, getOrder, getPoints, pointsKey, ORDER_FLOW, statusLabel,
-  getReviews, addReview, subscribe, seedDemo, stockOf
+  getReviews, addReview, subscribe, seedDemo, stockOf,
+  getSections, getGenders, getOffers, getOutfits, priceFor, isOfferSize
 } from "../core/api.js"
 import { addToCart, changeQuantity, removeFromCart, countUnits, unitsOfVariant, MAX_QUANTITY } from "../core/cart.js"
 import { formatPrice, formatBs, formatOrderNumber, formatTime, escapeHTML as esc } from "../core/format.js"
@@ -28,11 +29,15 @@ mountThemeToggle($("#demo-banner"))
 let settings = getSettings()
 let catalog = getCatalog()
 let cart = Array.isArray(getData(CART_KEY)) ? getData(CART_KEY) : []
-const filters = { category: "", q: "", size: "", color: "", brand: "", price: "", sort: "" }
+const filters = { gender: "", section: "", category: "", q: "", size: "", color: "", brand: "", price: "", sort: "" }
 
 const money = formatPrice
 const bs = (usd) => formatBs(usd, settings.exchangeRate)
 const categoryOf = (id) => getCategories().find(c => c.id === id)
+const sectionOf = (id) => getSections().find(s => s.id === id)
+const genderName = (id) => getGenders().find(g => g.id === id)?.name ?? "Unisex"
+// Los unisex aparecen en Damas y Caballeros; Niños solo muestra lo suyo
+const fitsGender = (p, g) => !g || p.gender === g || (p.gender === "unisex" && g !== "ninos")
 const iconOf = (product) => categoryOf(product.category)?.icon ?? "🛍️"
 const saveCart = () => { saveData(CART_KEY, cart); renderCartCount() }
 
@@ -62,6 +67,12 @@ const renderStatus = () => {
   const el = $("#store-status")
   el.textContent = status.label
   el.classList.toggle("is-open", status.open)
+  // Navbar: "Abierto" + "hasta las 20:00" (el detalle se oculta en pantallas pequeñas)
+  const [state, ...detail] = status.label.split(" · ")
+  $("#nav-status-state").textContent = state
+  $("#nav-status-detail").textContent = detail.join(" · ")
+  $("#nav-status").classList.toggle("is-open", status.open)
+  $("#nav-status").setAttribute("aria-label", `${status.label}. Ver horario`)
   $("#paused-banner").hidden = settings.ordersOpen
   $("#stat-delivery").textContent = Number(settings.deliveryFee).toFixed(0)
   $("#stat-products").textContent = catalog.length
@@ -85,17 +96,23 @@ const renderStatus = () => {
 // CATÁLOGO: categorías, filtros, grid
 // ========================
 
-const SPECIAL = [
-  { id: "", name: "Todo", icon: "🪐" },
-  { id: "@destacado", name: "Destacados", icon: "⭐" },
-  { id: "@oferta", name: "Ofertas", icon: "🔥" },
-  { id: "@nuevo", name: "Nuevos", icon: "✨" }
-]
+// Fila 1: para quién · Fila 2: sección (torso, piernas…) · Fila 3: tipo de prenda
+const chip = (attr, id, label, pressed) =>
+  `<button type="button" class="chip" ${attr}="${esc(id)}" aria-pressed="${pressed}">${label}</button>`
 
 const renderCategories = () => {
-  const cats = [...SPECIAL, ...getCategories().filter(c => catalog.some(p => p.category === c.id))]
-  $("#cat-row").innerHTML = cats.map(c =>
-    `<button type="button" class="chip" data-cat="${esc(c.id)}" aria-pressed="${filters.category === c.id}">${c.icon} ${esc(c.name)}</button>`).join("")
+  const inGender = catalog.filter(p => fitsGender(p, filters.gender))
+  $("#gender-row").innerHTML = [{ id: "", name: "Todos" }, ...getGenders()]
+    .map(g => chip("data-gender", g.id, esc(g.name), filters.gender === g.id)).join("")
+
+  const secs = getSections().filter(s => inGender.some(p => p.section === s.id))
+  $("#cat-row").innerHTML = [{ id: "", name: "Todo", icon: "🪐" }, ...secs]
+    .map(s => chip("data-section", s.id, `${s.icon} ${esc(s.name)}`, filters.section === s.id)).join("")
+
+  const subs = filters.section ? getCategories().filter(c => c.section === filters.section && inGender.some(p => p.category === c.id)) : []
+  $("#sub-row").hidden = subs.length < 2
+  $("#sub-row").innerHTML = [{ id: "", name: `Todo ${sectionOf(filters.section)?.name.toLowerCase() ?? ""}` }, ...subs]
+    .map(c => chip("data-cat", c.id, `${c.icon ?? ""} ${esc(c.name)}`.trim(), filters.category === c.id)).join("")
 }
 
 const sortSizes = (list) => {
@@ -123,15 +140,16 @@ const norm = (s) => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,
 const filtered = () => {
   const q = norm(filters.q.trim())
   let list = catalog.filter(p => {
-    if (filters.category.startsWith("@")) { if (!p.tags.includes(filters.category.slice(1)) && !(filters.category === "@oferta" && p.onSale)) return false }
-    else if (filters.category && p.category !== filters.category) return false
+    if (!fitsGender(p, filters.gender)) return false
+    if (filters.section && p.section !== filters.section) return false
+    if (filters.category && p.category !== filters.category) return false
     if (filters.size && !p.sizes.includes(filters.size)) return false
     if (filters.color && !p.colors.includes(filters.color)) return false
     if (filters.size && filters.color && stockOf(p, filters.size, filters.color) === 0) return false
     if (filters.brand && p.brand !== filters.brand) return false
     if (filters.price && p.price > Number(filters.price)) return false
     if (q) {
-      const hay = norm(`${p.name} ${p.brand} ${categoryOf(p.category)?.name ?? ""} ${p.description} ${p.tags.join(" ")} ${p.sku}`)
+      const hay = norm(`${p.name} ${p.brand} ${categoryOf(p.category)?.name ?? ""} ${sectionOf(p.section)?.name ?? ""} ${genderName(p.gender)} ${p.offerNote} ${p.description} ${p.tags.join(" ")} ${p.sku}`)
       if (!q.split(/\s+/).every(w => hay.includes(w))) return false
     }
     return true
@@ -169,14 +187,82 @@ const renderGrid = () => {
          <button type="button" class="btn btn--sm" data-clear style="margin-top:1rem">Quitar filtros</button></div>`
 }
 
-const renderCatalog = () => { renderCategories(); renderFilterOptions(); renderGrid() }
+// ========================
+// OFERTAS Y OUTFITS
+// ========================
 
-$("#cat-row").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-cat]")
+const offerSizesText = (p) => p.offerSizes?.length ? `Tallas en oferta: ${sortSizes(p.offerSizes).join(" · ")}` : ""
+
+const offerCard = (p) => {
+  const out = p.totalStock === 0
+  return `<article class="product-card offer-card${out ? " is-out" : ""}">
+      <div class="product-card__tags">${out ? `<span class="tag tag--out">Sin stock</span>` : tagBadges(p)}</div>
+      ${productArt(p, iconOf(p))}
+      <div class="product-card__body">
+        <span class="product-card__brand">${esc(p.brand)} · ${esc(genderName(p.gender))}</span>
+        <h3 class="product-card__name"><button type="button" class="product-card__open" data-open="${esc(p.value)}">${esc(p.name)}</button></h3>
+        <div class="product-card__price"><b>${money(p.price)}</b><s>${money(p.compareAt)}</s></div>
+        <p class="offer-note">${esc(p.offerNote || "Precio especial por tiempo limitado")}</p>
+        ${p.offerSizes?.length ? `<p class="offer-sizes">${esc(offerSizesText(p))}</p>` : ""}
+      </div>
+    </article>`
+}
+
+const renderOffers = () => {
+  const list = getOffers().sort((a, b) => Number(b.totalStock > 0) - Number(a.totalStock > 0))
+  $("#ofertas").hidden = !list.length
+  $("#offer-grid").innerHTML = list.map(offerCard).join("")
+}
+
+const outfitCard = (o, i) => `<article class="outfit" style="--i:${i}">
+    <header class="outfit__head">
+      <span class="outfit__for">${esc(genderName(o.gender))}</span>
+      <h3>${esc(o.name)}</h3>
+      ${o.description ? `<p class="muted">${esc(o.description)}</p>` : ""}
+    </header>
+    <ol class="outfit__pieces">${o.pieces.map(({ slot, product: p }) => `
+      <li><button type="button" class="outfit__piece" data-open="${esc(p.value)}"${p.totalStock ? "" : " disabled"}>
+        <span class="outfit__slot">${esc(slot.name)}</span>
+        <span class="outfit__icon" aria-hidden="true">${iconOf(p)}</span>
+        <span class="outfit__name">${esc(p.name)}<small>${esc(p.brand)}${p.totalStock ? "" : " · agotado"}</small></span>
+        <b>${money(p.price)}</b>
+      </button></li>`).join("")}
+    </ol>
+    <footer class="outfit__foot"><span>Outfit completo</span><b>${money(o.total)}</b></footer>
+  </article>`
+
+const renderOutfits = () => {
+  const list = getOutfits()
+  $("#outfits").hidden = !list.length
+  $("#outfit-grid").innerHTML = list.map(outfitCard).join("")
+}
+
+const renderCatalog = () => { renderCategories(); renderFilterOptions(); renderGrid(); renderOffers(); renderOutfits() }
+
+$(".cat-filters").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-gender], [data-section], [data-cat]")
   if (!b) return
-  filters.category = b.dataset.cat
-  $$("[data-cat]").forEach(x => x.setAttribute("aria-pressed", String(x === b)))
-  renderGrid()
+  if ("gender" in b.dataset) {
+    filters.gender = b.dataset.gender
+    // Si la sección o el tipo ya no tienen productos para ese público, se limpian
+    if (filters.section && !catalog.some(p => p.section === filters.section && fitsGender(p, filters.gender))) filters.section = ""
+    if (filters.category && !catalog.some(p => p.category === filters.category && fitsGender(p, filters.gender))) filters.category = ""
+  } else if ("section" in b.dataset) {
+    filters.section = b.dataset.section
+    filters.category = ""
+  } else filters.category = b.dataset.cat
+  const [key, value] = Object.entries(b.dataset)[0]
+  renderCategories(); renderGrid()
+  // El botón se vuelve a dibujar: se devuelve el foco al equivalente
+  $(`.cat-filters [data-${key}="${CSS.escape(value)}"]`)?.focus()
+})
+$("#offer-grid").addEventListener("click", (e) => {
+  const open = e.target.closest(".product-card")?.querySelector("[data-open]")
+  if (open) openProduct(open.dataset.open, open)
+})
+$("#outfit-grid").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-open]")
+  if (b) openProduct(b.dataset.open, b)
 })
 let searchTimer
 $("#search").addEventListener("input", (e) => {
@@ -232,16 +318,20 @@ const renderProduct = () => {
     : available <= settings.lowStockThreshold ? ["is-low", `¡Solo quedan ${available}!`]
     : ["is-ok", `✓ Disponible (${available} en tienda)`]
 
+  const unit = priceFor(p, pdp.size)
+  const offerHere = isOfferSize(p, pdp.size)
   $("#pdp-title").textContent = p.name
   $("#pdp-body").innerHTML = `
     <div class="pdp">
       <div>${productArt(p, iconOf(p))}</div>
       <div style="display:grid;gap:1rem;align-content:start">
         <div>
-          <p class="pdp__brand">${esc(p.brand)} · ${esc(categoryOf(p.category)?.name ?? "")}</p>
+          <p class="pdp__brand">${esc(p.brand)} · ${esc(categoryOf(p.category)?.name ?? "")} · ${esc(genderName(p.gender))}</p>
           <div style="display:flex;gap:.3rem;margin:.4rem 0">${tagBadges(p)}</div>
-          <div class="pdp__price"><b>${money(p.price)}</b>${p.onSale ? `<s class="muted">${money(p.compareAt)}</s>` : ""}
-            ${settings.exchangeRate ? `<span class="muted">${bs(p.price)}</span>` : ""}</div>
+          <div class="pdp__price"><b>${money(unit)}</b>${offerHere ? `<s class="muted">${money(p.compareAt)}</s>` : ""}
+            ${settings.exchangeRate ? `<span class="muted">${bs(unit)}</span>` : ""}</div>
+          ${p.onSale ? `<p class="offer-note">${esc(p.offerNote || "Precio especial por tiempo limitado")}</p>${p.offerSizes?.length ? `<p class="offer-sizes">${esc(offerSizesText(p))}</p>` : ""}
+            ${offerHere ? "" : `<p class="muted" style="font-size:.85rem">La talla ${esc(pdp.size)} no está en oferta: precio regular.</p>`}` : ""}
           <p class="muted">${esc(p.description)}</p>
         </div>
         <fieldset class="field">
@@ -269,7 +359,7 @@ const renderProduct = () => {
             <button type="button" data-qty="1" aria-label="Agregar uno" ${pdp.qty >= canAdd ? "disabled" : ""}>+</button>
           </div>
           <button type="button" class="btn btn--accent btn--big" id="pdp-add" style="flex:1" ${canAdd > 0 ? "" : "disabled"}>
-            Agregar · ${money(p.price * pdp.qty)}
+            Agregar · ${money(unit * pdp.qty)}
           </button>
         </div>
         <p class="muted" style="font-size:.82rem">SKU ${esc(p.sku)} · Cambios en 7 días con la etiqueta puesta.</p>

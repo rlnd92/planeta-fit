@@ -5,7 +5,7 @@
 
 import { colorHex, business, fulfillmentTypes } from "../data/data.js"
 import { escapeHTML as esc, formatPrice, formatOrderNumber, formatTime, formatBs } from "./format.js"
-import { statusLabel } from "./api.js"
+import { statusLabel, priceFor } from "./api.js"
 
 export const $ = (selector, root = document) => root.querySelector(selector)
 export const $$ = (selector, root = document) => [...root.querySelectorAll(selector)]
@@ -163,7 +163,7 @@ export const mountPinLogin = (container, { title, subtitle = "", hint = "", leng
   container.innerHTML = `
     <div class="login">
       <form class="login__box" autocomplete="off">
-        <img src="assets/img/logo.png" alt="" width="72" height="72">
+        <img src="assets/img/logo.png" alt="" width="128" height="128">
         <div><h1 style="font-size:1.6rem">${esc(title)}</h1>${subtitle ? `<p class="muted">${esc(subtitle)}</p>` : ""}</div>
         <label class="sr-only" for="pin-input">Código</label>
         <input id="pin-input" class="sr-only" inputmode="numeric" maxlength="${length}" autocomplete="one-time-code">
@@ -231,7 +231,7 @@ export const pickVariant = (product, { icon = "🛍️", inCart = () => 0, stock
       <div class="modal__head"><h2 id="vp-title">${esc(product.name)}</h2><button type="button" class="icon-btn" data-x aria-label="Cerrar">✕</button></div>
       <div class="modal__body variant-picker">
         <div style="display:flex;gap:.8rem;align-items:center">${productArt(product, icon, { small: true })}
-          <div><b>${formatPrice(product.price)}</b> · <span class="muted">${esc(product.brand)} · ${esc(product.sku)}</span></div></div>
+          <div><b>${formatPrice(priceFor(product, state.size))}</b> · <span class="muted">${esc(product.brand)} · ${esc(product.sku)}</span></div></div>
         <fieldset class="field"><legend>Talla</legend><div class="opts">${product.sizes.map(s => {
           const n = product.colors.reduce((a, c) => a + Math.max(0, left(s, c)), 0)
           return `<button type="button" class="chip" data-s="${esc(s)}" aria-pressed="${s === state.size}" ${n ? "" : "disabled"}>${esc(s)} <small>${n}</small></button>`
@@ -252,7 +252,7 @@ export const pickVariant = (product, { icon = "🛍️", inCart = () => 0, stock
       </div>
       <div class="modal__foot">
         <button type="button" class="btn" data-x>Cancelar</button>
-        <button type="button" class="btn btn--accent" data-ok ${max ? "" : "disabled"}>Agregar · ${formatPrice(product.price * state.qty)}</button>
+        <button type="button" class="btn btn--accent" data-ok ${max ? "" : "disabled"}>Agregar · ${formatPrice(priceFor(product, state.size) * state.qty)}</button>
       </div>`
   }
   dlg.addEventListener("click", (e) => {

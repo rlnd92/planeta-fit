@@ -35,16 +35,21 @@
         <header class="site-header">
             <div class="container">
                 <a class="brand" href="#inicio" aria-label="Planeta Fit, inicio">
-                    <img src="assets/img/logo.png" alt="" width="38" height="38">
+                    <img src="assets/img/logo.png" alt="" width="64" height="64">
                     <span>Planeta <b>Fit</b></span>
                 </a>
                 <nav class="site-nav" aria-label="Principal">
+                    <a href="#ofertas">Ofertas</a>
                     <a href="#catalogo">Catálogo</a>
+                    <a href="#outfits">Outfits</a>
                     <a href="#seguimiento" id="nav-orders" hidden>Mis pedidos</a>
                     <a href="#puntos">Puntos</a>
                     <a href="#resenas">Reseñas</a>
                     <a href="#tienda">Tienda</a>
                 </nav>
+                <a class="nav-status" id="nav-status" href="#tienda" title="Horario de la tienda">
+                    <b id="nav-status-state">…</b><span id="nav-status-detail"></span>
+                </a>
                 <button type="button" class="cart-btn" id="cart-open" aria-haspopup="dialog" aria-controls="cart">
                     🛒 <span class="sr-only">Carrito,</span> <span class="count" id="cart-count">0</span><span class="sr-only">productos</span>
                 </button>
@@ -61,9 +66,9 @@
             <section class="hero" aria-labelledby="hero-title">
                 <div class="container">
                     <div>
-                        <img class="hero__logo" src="assets/img/logo.png" alt="" width="92" height="92">
+                        <img class="hero__logo" src="assets/img/logo.png" alt="" width="176" height="176">
                         <p class="kicker" id="hero-region">Barquisimeto · Venezuela</p>
-                        <h1 id="hero-title">Planeta <em>Fit</em> <span>Streetwear</span></h1>
+                        <h1 id="hero-title">Planeta <em>Fit</em></h1>
                     </div>
                     <div style="display:grid;gap:1.1rem">
                         <p class="hero__slogan"><b id="hero-slogan">Tu estilo, tu actitud.</b> <span id="hero-tagline">La mejor ropa streetwear y deportiva.</span></p>
@@ -91,6 +96,16 @@
                 </div>
             </section>
 
+            <!-- OFERTAS -->
+            <section class="section" id="ofertas" aria-labelledby="offers-title" hidden>
+                <div class="container">
+                    <div class="section__head">
+                        <h2 id="offers-title">Ofertas <small>Precios rebajados por tiempo limitado. Revisa en qué tallas aplica cada una.</small></h2>
+                    </div>
+                    <div class="product-grid offer-grid" id="offer-grid"></div>
+                </div>
+            </section>
+
             <!-- CATÁLOGO -->
             <section class="section" id="catalogo" aria-labelledby="catalog-title">
                 <div class="container">
@@ -98,7 +113,11 @@
                         <h2 id="catalog-title">Catálogo <small>Elige talla y color: te mostramos lo que hay en tienda ahora mismo.</small></h2>
                     </div>
 
-                    <div class="cat-row" id="cat-row" role="group" aria-label="Categorías"></div>
+                    <div class="cat-filters">
+                        <div class="gender-row" id="gender-row" role="group" aria-label="Para quién"></div>
+                        <div class="cat-row" id="cat-row" role="group" aria-label="Secciones"></div>
+                        <div class="sub-row" id="sub-row" role="group" aria-label="Tipo de prenda" hidden></div>
+                    </div>
 
                     <div class="toolbar">
                         <div class="search">
@@ -137,6 +156,16 @@
                 </div>
             </section>
 
+            <!-- OUTFITS -->
+            <section class="section" id="outfits" aria-labelledby="outfits-title" hidden>
+                <div class="container">
+                    <div class="section__head">
+                        <h2 id="outfits-title">Outfits <small>Combinaciones armadas con piezas del catálogo. Toca una pieza para elegir talla y color.</small></h2>
+                    </div>
+                    <div class="outfit-grid" id="outfit-grid"></div>
+                </div>
+            </section>
+
             <!-- PROGRAMA DE PUNTOS -->
             <section class="section" id="puntos" aria-labelledby="points-title">
                 <div class="container">
@@ -172,7 +201,7 @@
         <footer class="site-footer" id="tienda">
             <div class="container">
                 <div style="display:grid;gap:.75rem">
-                    <a class="brand" href="#inicio"><img src="assets/img/logo.png" alt="" width="38" height="38"><span>Planeta <b>Fit</b></span></a>
+                    <a class="brand" href="#inicio"><img src="assets/img/logo.png" alt="" width="64" height="64"><span>Planeta <b>Fit</b></span></a>
                     <p class="muted" id="footer-address"></p>
                     <p><a id="footer-map" href="#" target="_blank" rel="noopener">📍 Cómo llegar</a></p>
                 </div>

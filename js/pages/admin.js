@@ -7,7 +7,7 @@
 
 import {
   getSettings, updateSettings, isStoreOpen, getProducts, findProduct, addProduct, updateProduct, deleteProduct,
-  setSoldOut, toggleTag, getCategories, addCategory, updateCategory, deleteCategory, moveCategory,
+  setSoldOut, toggleTag, getCategories, getSections, getGenders, addCategory, updateCategory, deleteCategory, moveCategory,
   getLowStockProducts, stockOf, totalStock, getOrders, getOrder, advanceOrder, revertOrder, cancelOrder, confirmPayment,
   ORDER_FLOW, statusLabel, getCustomers, addPoints, getReviews, getDaySummary, subscribe, seedDemo, isSameDay
 } from "../core/api.js"
@@ -17,7 +17,7 @@ import {
   $, $$, toast, setupTabs, productArt, swatch, typeBadge, statusBadge, payBadge, sourceLabel, itemsSummary,
   methodName, ticketHTML, printHTML, mountPinLogin
 } from "../core/ui.js"
-import { ADMIN_PIN, business, pointsCard, fulfillmentTypes, colors as COLOR_LIST, colorHex, sizes as APPAREL, shoeSizes, ONE_SIZE, DAY_NAMES } from "../data/data.js"
+import { ADMIN_PIN, business, pointsCard, fulfillmentTypes, colors as COLOR_LIST, colorHex, sizes as APPAREL, shoeSizes, kidSizes, kidShoeSizes, ONE_SIZE, DAY_NAMES } from "../data/data.js"
 
 const SESSION_KEY = "pf-admin-ok"
 const TAB_KEY = "pf-admin-tab"
@@ -29,6 +29,17 @@ mountThemeToggle($("#demo-banner"))
 let current = "resumen"
 const iconOf = (p) => getCategories().find(c => c.id === p.category)?.icon ?? "🛍️"
 const catName = (id) => getCategories().find(c => c.id === id)?.name ?? "—"
+const sectionName = (id) => getSections().find(s => s.id === id)?.name ?? "Otros"
+const genderName = (id) => getGenders().find(g => g.id === id)?.name ?? "Unisex"
+const GENDER_OPTIONS = () => [...getGenders(), { id: "unisex", name: "Unisex" }]
+// <select> de categorías agrupado por sección (Torso › Franelas, Camisas…)
+const categoryOptions = (selected, cats = getCategories()) => getSections().map(sec => {
+  const list = cats.filter(c => c.section === sec.id)
+  return list.length ? `<optgroup label="${sec.icon} ${esc(sec.name)}">${list.map(c =>
+    `<option value="${c.id}" ${c.id === selected ? "selected" : ""}>${c.icon} ${esc(c.name)}</option>`).join("")}</optgroup>` : ""
+}).join("")
+const sectionOptions = (selected) => getSections().map(sec =>
+  `<option value="${sec.id}" ${sec.id === selected ? "selected" : ""}>${sec.icon} ${esc(sec.name)}</option>`).join("")
 const stockClass = (n, threshold) => n === 0 ? "is-zero" : n <= threshold ? "is-low" : "is-ok"
 
 // ========================
@@ -116,7 +127,7 @@ const renderResumen = () => {
 // CATÁLOGO
 // ========================
 
-const catFilter = { q: "", category: "", state: "" }
+const catFilter = { q: "", category: "", gender: "", state: "" }
 
 const renderCatalogo = () => {
   const s = getSettings()
@@ -124,6 +135,7 @@ const renderCatalogo = () => {
   const q = catFilter.q.toLowerCase()
   const products = getProducts().filter(p =>
     (!catFilter.category || p.category === catFilter.category) &&
+    (!catFilter.gender || p.gender === catFilter.gender) &&
     (!q || `${p.name} ${p.brand} ${p.sku}`.toLowerCase().includes(q)) &&
     (!catFilter.state || (catFilter.state === "agotado" ? p.soldOut : catFilter.state === "sinstock" ? p.totalStock === 0 : p.tags.includes(catFilter.state))))
   const scrollY = window.scrollY
@@ -133,7 +145,8 @@ const renderCatalogo = () => {
       <button type="button" class="btn btn--accent" data-new-product>+ Nuevo producto</button></div>
     <div class="toolbar-row">
       <label class="field field--grow"><span>Buscar</span><input id="cat-q" type="search" value="${esc(catFilter.q)}" placeholder="Nombre, marca o SKU"></label>
-      <label class="field"><span>Categoría</span><select id="cat-cat"><option value="">Todas</option>${cats.map(c => `<option value="${c.id}" ${c.id === catFilter.category ? "selected" : ""}>${c.icon} ${esc(c.name)}</option>`).join("")}</select></label>
+      <label class="field"><span>Categoría</span><select id="cat-cat"><option value="">Todas</option>${categoryOptions(catFilter.category, cats)}</select></label>
+      <label class="field"><span>Para</span><select id="cat-gender"><option value="">Todos</option>${GENDER_OPTIONS().map(g => `<option value="${g.id}" ${g.id === catFilter.gender ? "selected" : ""}>${esc(g.name)}</option>`).join("")}</select></label>
       <label class="field"><span>Mostrar</span><select id="cat-state">
         ${[["", "Todos"], ["destacado", "⭐ Destacados"], ["recomendado", "👍 Recomendados"], ["oferta", "🔥 En oferta"], ["nuevo", "✨ Nuevos"], ["agotado", "⛔ Marcados agotados"], ["sinstock", "📭 Sin stock"]]
           .map(([v, l]) => `<option value="${v}" ${v === catFilter.state ? "selected" : ""}>${l}</option>`).join("")}</select></label>
@@ -144,9 +157,9 @@ const renderCatalogo = () => {
         const lows = p.sizes.flatMap(sz => p.colors.map(c => stockOf(p, sz, c))).filter(n => n <= s.lowStockThreshold).length
         return `<tr class="${p.soldOut ? "row-muted" : ""}">
           <td><div class="cell-product">${productArt(p, iconOf(p), { small: true })}<div><b>${esc(p.name)}</b><small>${esc(p.brand)} · ${esc(p.sku)}</small></div></div></td>
-          <td>${esc(catName(p.category))}</td>
+          <td>${esc(catName(p.category))}<br><small class="muted">${esc(sectionName(p.section))} · ${esc(genderName(p.gender))}</small></td>
           <td><input class="input price-input" type="number" min="0.5" step="0.5" value="${p.price}" data-price="${p.value}" aria-label="Precio de ${esc(p.name)}" style="width:6.5rem;min-height:36px">
-            ${p.onSale ? `<br><small class="muted">antes <s>${money(p.compareAt)}</s></small>` : ""}</td>
+            ${p.onSale ? `<br><small class="muted">antes <s>${money(p.compareAt)}</s>${p.offerSizes.length ? ` · solo ${esc(p.offerSizes.join(", "))}` : ""}</small>` : ""}</td>
           <td class="num"><span class="stock-cell ${stockClass(p.totalStock, s.lowStockThreshold)}">${p.totalStock}</span>${lows ? `<br><small class="muted">${lows} bajo</small>` : ""}</td>
           <td><small>${esc(p.sizes.join(" · "))}</small><br>${p.colors.map(c => swatch(c, { label: false })).join("")}</td>
           <td><button type="button" class="chip" data-tag="destacado" data-id="${p.value}" aria-pressed="${p.featured}" aria-label="Destacado">⭐</button></td>
@@ -160,10 +173,11 @@ const renderCatalogo = () => {
 
     <div class="card">
       <div class="section-title"><h3>Categorías</h3></div>
-      <div class="table-wrap"><table class="data-table"><thead><tr><th>Ícono</th><th>Nombre</th><th class="num">Productos</th><th class="num">Orden / acciones</th></tr></thead>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Ícono</th><th>Nombre</th><th>Sección</th><th class="num">Productos</th><th class="num">Orden / acciones</th></tr></thead>
         <tbody>${cats.map((c, i) => `<tr>
           <td><input class="input" value="${esc(c.icon)}" maxlength="4" data-cat-icon="${c.id}" aria-label="Ícono de ${esc(c.name)}" style="width:4rem;min-height:36px;text-align:center"></td>
           <td><input class="input" value="${esc(c.name)}" maxlength="40" data-cat-name="${c.id}" aria-label="Nombre de la categoría" style="min-height:36px"></td>
+          <td><select class="input" data-cat-section="${c.id}" aria-label="Sección de ${esc(c.name)}" style="min-height:36px">${sectionOptions(c.section)}</select></td>
           <td class="num">${getProducts().filter(p => p.category === c.id).length}</td>
           <td><div class="actions">
             <button type="button" class="btn btn--sm" data-cat-move="-1" data-cat="${c.id}" ${i === 0 ? "disabled" : ""} aria-label="Subir">↑</button>
@@ -172,6 +186,7 @@ const renderCatalogo = () => {
       <form class="toolbar-row" id="cat-add">
         <label class="field" style="min-width:5rem;flex:0"><span>Ícono</span><input name="icon" maxlength="4" placeholder="🏷️" style="width:5rem"></label>
         <label class="field field--grow"><span>Nueva categoría</span><input name="name" maxlength="40" placeholder="Ej.: Lentes de sol" required></label>
+        <label class="field"><span>Sección</span><select name="section">${sectionOptions("accesorios")}</select></label>
         <button class="btn btn--accent" type="submit">Agregar categoría</button>
       </form>
     </div>`
@@ -187,6 +202,11 @@ $("#view-catalogo").addEventListener("change", (e) => {
   try {
     if (t.id === "cat-cat") { catFilter.category = t.value; renderCatalogo() }
     else if (t.id === "cat-state") { catFilter.state = t.value; renderCatalogo() }
+    else if (t.id === "cat-gender") { catFilter.gender = t.value; renderCatalogo() }
+    else if (t.dataset.catSection) {
+      updateCategory(t.dataset.catSection, { section: t.value })
+      toast(`${catName(t.dataset.catSection)} ahora está en ${sectionName(t.value)}`, "ok"); refresh()
+    }
     else if (t.dataset.price) {
       const p = updateProduct(t.dataset.price, { price: Number(t.value) })
       toast(`Precio de ${p.name}: ${money(p.price)}`, "ok"); refresh()
@@ -220,7 +240,7 @@ $("#view-catalogo").addEventListener("submit", (e) => {
   if (e.target.id !== "cat-add") return
   e.preventDefault()
   try {
-    const c = addCategory({ name: e.target.elements.name.value, icon: e.target.icon.value })
+    const c = addCategory({ name: e.target.elements.name.value, icon: e.target.icon.value, section: e.target.section.value })
     toast(`Categoría ${c.icon} ${c.name} creada`, "ok"); refresh()
   } catch (err) { toast(err.message, "error") }
 })
@@ -232,7 +252,7 @@ $("#view-catalogo").addEventListener("submit", (e) => {
 const editor = $("#product-editor")
 let editing = null   // { id, sizes, colors, stock }
 
-const SIZE_PRESETS = { ropa: APPAREL, zapatos: shoeSizes, unica: [ONE_SIZE] }
+const SIZE_PRESETS = { ropa: APPAREL, zapatos: shoeSizes, ninos: kidSizes, "zapatos-ninos": kidShoeSizes, unica: [ONE_SIZE] }
 
 const openEditor = (id) => {
   const p = id ? findProduct(id) : null
@@ -250,11 +270,19 @@ const openEditor = (id) => {
       <label class="field"><span>Nombre *</span><input name="name" required maxlength="80" value="${esc(p?.name ?? "")}"></label>
       <label class="field"><span>Marca</span><input name="brand" maxlength="40" value="${esc(p?.brand ?? "")}" list="brand-list"></label>
       <datalist id="brand-list">${[...new Set(getProducts().map(x => x.brand))].map(b => `<option value="${esc(b)}">`).join("")}</datalist>
-      <label class="field"><span>Categoría *</span><select name="category">${cats.map(c => `<option value="${c.id}" ${c.id === p?.category ? "selected" : ""}>${c.icon} ${esc(c.name)}</option>`).join("")}</select></label>
+      <label class="field"><span>Categoría *</span><select name="category">${categoryOptions(p?.category, cats)}</select></label>
+      <label class="field"><span>Para *</span><select name="gender">${GENDER_OPTIONS().map(g => `<option value="${g.id}" ${g.id === (p?.gender ?? "unisex") ? "selected" : ""}>${esc(g.name)}</option>`).join("")}</select></label>
       <label class="field"><span>SKU / código de barras</span><input name="sku" maxlength="20" value="${esc(p?.sku ?? "")}" placeholder="Se genera solo"></label>
       <label class="field"><span>Precio ($) *</span><input name="price" type="number" min="0.5" step="0.5" required value="${p?.price ?? ""}"></label>
       <label class="field"><span>Precio anterior ($) <small>para mostrar oferta</small></span><input name="compareAt" type="number" min="0" step="0.5" value="${p?.compareAt ?? ""}"></label>
     </div>
+    <fieldset class="field"><legend>Oferta <small>solo aplica si el precio anterior es mayor al precio</small></legend>
+      <div class="editor-grid" style="margin-top:.5rem">
+        <label class="field"><span>Descripción breve</span><input name="offerNote" maxlength="80" value="${esc(p?.offerNote ?? "")}" placeholder="Ej.: Oferta en tallas seleccionadas"></label>
+        <label class="field"><span>Tallas en oferta</span><input name="offerSizes" maxlength="80" value="${esc((p?.offerSizes ?? []).join(", "))}" placeholder="Vacío = todas las tallas"></label>
+      </div>
+      <span class="field-hint">Separadas por coma. Las tallas que no estén en la lista se cobran al precio anterior.</span>
+    </fieldset>
     <label class="field"><span>Descripción</span><textarea name="description" maxlength="400" rows="2">${esc(p?.description ?? "")}</textarea></label>
     <fieldset class="field"><legend>Etiquetas</legend><div class="toolbar-row">${[["nuevo", "✨ Nuevo"], ["oferta", "🔥 Oferta"], ["destacado", "⭐ Destacado"], ["recomendado", "👍 Recomendado"]].map(([v, l]) =>
       `<label class="check"><input type="checkbox" name="tags" value="${v}" ${p?.tags.includes(v) ? "checked" : ""}> ${l}</label>`).join("")}
@@ -264,6 +292,8 @@ const openEditor = (id) => {
         <input class="input" id="ed-sizes" value="${esc(editing.sizes.join(", "))}" style="flex:1 1 14rem" aria-label="Tallas separadas por coma">
         <button type="button" class="btn btn--sm" data-preset="ropa">XS–XXL</button>
         <button type="button" class="btn btn--sm" data-preset="zapatos">38–44</button>
+        <button type="button" class="btn btn--sm" data-preset="ninos">Niños 4–14</button>
+        <button type="button" class="btn btn--sm" data-preset="zapatos-ninos">Niños 28–35</button>
         <button type="button" class="btn btn--sm" data-preset="unica">Única</button>
       </div>
       <span class="field-hint">Separadas por coma. Ej.: S, M, L · 40, 41, 42 · Única</span>
@@ -326,7 +356,8 @@ $("#editor-form").addEventListener("submit", (e) => {
   readStockInputs()
   const f = e.target
   const data = {
-    name: f.elements.name.value, brand: f.brand.value, category: f.category.value, sku: f.sku.value,
+    name: f.elements.name.value, brand: f.brand.value, category: f.category.value, gender: f.gender.value, sku: f.sku.value,
+    offerNote: f.offerNote.value, offerSizes: f.offerSizes.value.split(",").map(x => x.trim()).filter(Boolean),
     price: Number(f.price.value), compareAt: Number(f.compareAt.value) || null, description: f.description.value,
     tags: $$("#editor-body [name=tags]:checked").map(i => i.value), soldOut: f.soldOut.checked, image: f.image.value,
     sizes: editing.sizes, colors: editing.colors, stock: editing.stock
