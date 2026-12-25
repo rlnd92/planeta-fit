@@ -4,31 +4,42 @@
 .v-header {
     position: sticky; top: 0; z-index: 30;
     display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-    padding: .7rem 1rem; background: var(--surface); border-bottom: 1px solid var(--line);
+    padding: .85rem 1rem; background: var(--surface); border-bottom: 0;
 }
 .v-header h1 { font-size: 1.15rem; }
 .v-main { max-width: 720px; margin-inline: auto; padding: 1rem; }
 .v-view { display: grid; gap: .9rem; }
 .v-search { min-height: 50px; border-radius: var(--radius-sm); padding-inline: 1.1rem; font-size: 1rem; }
 .v-cats { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .3rem; }
-.v-list { display: grid; gap: .6rem; }
+.v-list { display: grid; gap: 0; }
 .v-item {
+    --nc: var(--neon-pink);
     display: flex; gap: .8rem; align-items: center; width: 100%;
-    padding: .6rem; border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--line); text-align: left;
+    padding: .7rem 0; border-radius: 0; background: none; border: 0; border-bottom: 1px solid var(--line-strong); text-align: left;
+    transition: border-color .15s, box-shadow .15s;
 }
-.v-item:active { border-color: var(--accent); }
+.v-item:nth-child(5n+2) { --nc: var(--neon-cyan); }
+.v-item:nth-child(5n+3) { --nc: var(--neon-lime); }
+.v-item:nth-child(5n+4) { --nc: var(--neon-violet); }
+.v-item:nth-child(5n+5) { --nc: var(--neon-yellow); }
+.v-item:active, .v-item:focus-visible { border-bottom: 1px solid var(--nc); box-shadow: 0 12px 16px -12px color-mix(in srgb, var(--nc) var(--glow-1), transparent); }
 .v-item[aria-disabled="true"] { opacity: .5; }
 .v-item__body { display: grid; gap: .2rem; min-width: 0; }
 .v-item__body b { line-height: 1.2; }
 .v-sizes { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .15rem; }
-.v-sizes .stock-cell { font-size: .75rem; border: 1px solid var(--line); }
+.v-sizes .stock-cell { font-size: .75rem; border-radius: 0; border-bottom: 1px solid var(--line-strong); }
 .v-sizes small { opacity: .7; font-weight: 500; }
 
 .v-nav {
     position: fixed; inset: auto 0 0 0; z-index: 40;
     display: grid; grid-template-columns: repeat(4, 1fr);
     padding-bottom: env(safe-area-inset-bottom);
-    background: var(--surface); border-top: 1px solid var(--line);
+    background: var(--surface); border-top: 0;
+}
+.v-nav::before {
+    content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 2px;
+    background: linear-gradient(90deg, var(--neon-yellow), var(--neon-lime) 25%, var(--neon-cyan) 50%, var(--neon-violet) 75%, var(--neon-pink));
+    box-shadow: 0 0 10px color-mix(in srgb, var(--neon-violet) var(--glow-1), transparent);
 }
 .v-nav [role="tab"] {
     position: relative; display: grid; justify-items: center; gap: .1rem;
