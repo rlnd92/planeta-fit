@@ -761,6 +761,7 @@ h1, h2, h3, h4 { font-weight: 600; letter-spacing: .02em; }
     position: relative; overflow: visible;
     background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--neon-violet) 6%, transparent)); color: var(--text);
     border: 0; border-radius: 0; padding-inline: 0;
+    padding-bottom: 2.9rem;   /* espacio para la leyenda "MIEMBRO · Nº 0000" bajo los círculos */
 }
 .points-card::before {
     content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
@@ -1094,6 +1095,14 @@ body:has(.site-header.menu-open) .wa-float { display: none; }
 }
 .footer-brand__slogan { font-family: var(--font-tag); font-size: .7rem; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
 @media (min-width: 800px) { .site-footer .container { grid-template-columns: 1.2fr 1fr 1fr; } }
+
+/* ---------- Móvil: la ficha de producto sale como hoja desde abajo, a todo el ancho ---------- */
+@media (max-width: 600px) {
+    dialog.modal { width: 100%; max-width: 100%; max-height: 92dvh; margin: auto 0 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; border-bottom: 0; }
+    dialog.modal[open] { animation: sheet-up .3s var(--ease); }
+    .modal__head, .modal__body { padding-inline: 1rem; }
+}
+@keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } }
 
 /* Las coordenadas verticales solo caben cuando sobra margen a los lados */
 @media (max-width: 1319px) { .hero::after { display: none; } }
