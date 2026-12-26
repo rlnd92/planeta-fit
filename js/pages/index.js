@@ -42,6 +42,42 @@ const iconOf = (product) => categoryOf(product.category)?.icon ?? "🛍️"
 const saveCart = () => { saveData(CART_KEY, cart); renderCartCount() }
 
 // ========================
+// MENÚ DEL MÓVIL
+// ========================
+
+const header = $(".site-header")
+const menuBtn = $("#menu-btn")
+const menuOpen = () => header.classList.contains("menu-open")
+
+const setMenu = (open, { focusButton = false } = {}) => {
+  if (open) header.style.setProperty("--menu-h", `${window.innerHeight - header.getBoundingClientRect().bottom}px`)
+  header.classList.toggle("menu-open", open)
+  menuBtn.setAttribute("aria-expanded", String(open))
+  menuBtn.querySelector(".sr-only").textContent = open ? "Cerrar menú" : "Menú"
+  document.body.style.overflow = open ? "hidden" : ""
+  if (open) $("#site-nav a:not([hidden])")?.focus()
+  else if (focusButton) menuBtn.focus()
+}
+
+menuBtn.addEventListener("click", () => setMenu(!menuOpen()))
+// Al tocar un enlace (del panel, el logo o el horario) se cierra y el navegador baja a la sección
+header.addEventListener("click", (e) => { if (e.target.closest("a") && menuOpen()) setMenu(false) })
+document.addEventListener("keydown", (e) => {
+  if (!menuOpen()) return
+  if (e.key === "Escape") return setMenu(false, { focusButton: true })
+  // Mientras está abierto, el foco no sale del header (el resto de la página está tapado)
+  if (e.key === "Tab") {
+    const items = $$("a:not([hidden]), button", header).filter(el => el.offsetParent !== null)
+    const first = items[0], last = items[items.length - 1]
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+  }
+})
+// Si la pantalla crece hasta mostrar la navbar normal, el panel se cierra
+matchMedia("(min-width: 1180px)").addEventListener("change", (e) => { if (e.matches && menuOpen()) setMenu(false) })
+window.addEventListener("resize", () => { if (menuOpen()) header.style.setProperty("--menu-h", `${window.innerHeight - header.getBoundingClientRect().bottom}px`) })
+
+// ========================
 // HERO, PROMOS, FOOTER
 // ========================
 
@@ -425,7 +461,7 @@ const closeCart = () => {
   document.body.style.overflow = ""
   lastFocus?.focus()
 }
-$("#cart-open").addEventListener("click", openCart)
+$("#cart-open").addEventListener("click", () => { if (menuOpen()) setMenu(false); openCart() })
 $("#cart-close").addEventListener("click", closeCart)
 $("#cart-backdrop").addEventListener("click", closeCart)
 drawer.addEventListener("keydown", (e) => {
