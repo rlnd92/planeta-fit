@@ -1104,6 +1104,11 @@ body:has(.site-header.menu-open) .wa-float { display: none; }
 }
 @keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } }
 
+/* ---------- Catálogo: "Ver más" ---------- */
+.load-more { display: grid; justify-items: center; gap: .8rem; margin-top: 2.5rem; text-align: center; }
+.load-more__count { font-family: var(--font-tag); font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.load-more .btn { --nc: var(--neon-pink); min-width: 14rem; }
+
 /* Las coordenadas verticales solo caben cuando sobra margen a los lados */
 @media (max-width: 1319px) { .hero::after { display: none; } }
 /* En el móvil el header no necesita tanta altura */

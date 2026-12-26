@@ -223,15 +223,39 @@ const productCard = (p) => {
     </article>`
 }
 
+// "Ver más": se muestran tandas de productos (8 en el móvil = 4 filas de 2, 12 en pantallas
+// grandes = 3 filas de 4). Al cambiar un filtro se vuelve a la primera tanda; las
+// actualizaciones en vivo (stock, precios) respetan lo que el cliente ya desplegó.
+const pageSize = () => matchMedia("(max-width: 639px)").matches ? 8 : 12
+let visibleCount = pageSize()
+let lastFilterKey = ""
+
 const renderGrid = () => {
   const list = filtered()
+  const key = JSON.stringify(filters)
+  if (key !== lastFilterKey) { visibleCount = pageSize(); lastFilterKey = key }
+  const shown = list.slice(0, visibleCount)
   const active = Object.entries(filters).some(([k, v]) => v && k !== "sort")
   $("#clear-filters").hidden = !active
   $("#result-count").textContent = `${list.length} producto${list.length === 1 ? "" : "s"}`
-  $("#product-grid").innerHTML = list.length ? list.map(productCard).join("")
+  $("#product-grid").innerHTML = list.length ? shown.map(productCard).join("")
     : `<div class="empty-state" style="grid-column:1/-1"><b>🔎</b>No encontramos productos con esos filtros.<br>
          <button type="button" class="btn btn--sm" data-clear style="margin-top:1rem">Quitar filtros</button></div>`
+  const rest = list.length - shown.length
+  $("#load-more").hidden = rest <= 0
+  if (rest > 0) {
+    $("#load-more-count").textContent = `Viendo ${shown.length} de ${list.length}`
+    $("#load-more-btn").textContent = `Ver más (${Math.min(rest, pageSize())})`
+  }
 }
+
+$("#load-more-btn").addEventListener("click", () => {
+  const before = visibleCount
+  visibleCount += pageSize()
+  renderGrid()
+  // El foco pasa al primer producto nuevo, para seguir con el teclado o el lector de pantalla
+  $$("#product-grid .product-card__open")[before]?.focus({ preventScroll: true })
+})
 
 // ========================
 // OFERTAS Y OUTFITS
