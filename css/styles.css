@@ -1109,6 +1109,30 @@ body:has(.site-header.menu-open) .wa-float { display: none; }
 .load-more__count { font-family: var(--font-tag); font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
 .load-more .btn { --nc: var(--neon-pink); min-width: 14rem; }
 
+/* ---------- Móvil: ofertas y outfits como carruseles que se deslizan de lado ---------- */
+.swipe-hint { display: none; }
+@media (max-width: 639px) {
+    .swipe-hint {
+        display: inline-block; font-family: var(--font-tag); font-size: .64rem; letter-spacing: .18em; text-transform: uppercase;
+        color: var(--nc); text-shadow: 0 0 10px color-mix(in srgb, var(--nc) var(--glow-2), transparent);
+        animation: swipe-nudge 2.4s ease-in-out infinite;
+    }
+    .offer-grid, .outfit-grid {
+        display: grid; grid-template-columns: none; grid-auto-flow: column; gap: 1rem;
+        overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+        /* De borde a borde de la pantalla, pero la primera tarjeta alineada con el texto */
+        margin-inline: -1rem; padding: 0 1rem 1rem; scroll-padding-inline: 1rem;
+    }
+    .offer-grid::-webkit-scrollbar, .outfit-grid::-webkit-scrollbar { display: none; }
+    .offer-grid > *, .outfit-grid > * { scroll-snap-align: start; }
+    .offer-grid { grid-auto-columns: 64%; }      /* se ve una tarjeta y media */
+    .outfit-grid { grid-auto-columns: 88%; gap: 1.4rem; }   /* un outfit completo y se asoma el siguiente */
+    .outfit__piece { grid-template-columns: 4rem 1.7rem 1fr auto; gap: .5rem; }
+    .outfit__head h3 { font-size: 1.25rem; }
+}
+@keyframes swipe-nudge { 50% { transform: translateX(4px); } }
+@media (prefers-reduced-motion: reduce) { .swipe-hint { animation: none; } }
+
 /* Las coordenadas verticales solo caben cuando sobra margen a los lados */
 @media (max-width: 1319px) { .hero::after { display: none; } }
 /* En el móvil el header no necesita tanta altura */
