@@ -241,6 +241,10 @@ const renderGrid = () => {
   $("#product-grid").innerHTML = list.length ? shown.map(productCard).join("")
     : `<div class="empty-state" style="grid-column:1/-1"><b>🔎</b>No encontramos productos con esos filtros.<br>
          <button type="button" class="btn btn--sm" data-clear style="margin-top:1rem">Quitar filtros</button></div>`
+  // Móvil: el botón "Filtros" muestra cuántos filtros de la barra están puestos
+  const nFilters = ["size", "color", "brand", "price", "sort"].filter(k => filters[k]).length
+  $("#filters-count").hidden = !nFilters
+  $("#filters-count").textContent = nFilters
   const rest = list.length - shown.length
   $("#load-more").hidden = rest <= 0
   if (rest > 0) {
@@ -248,6 +252,13 @@ const renderGrid = () => {
     $("#load-more-btn").textContent = `Ver más (${Math.min(rest, pageSize())})`
   }
 }
+
+// Móvil: talla, color, marca, precio y orden van plegados tras el botón "Filtros"
+$("#filters-toggle").addEventListener("click", (e) => {
+  const open = e.currentTarget.getAttribute("aria-expanded") !== "true"
+  e.currentTarget.setAttribute("aria-expanded", String(open))
+  $(".toolbar").classList.toggle("filters-open", open)
+})
 
 $("#load-more-btn").addEventListener("click", () => {
   const before = visibleCount

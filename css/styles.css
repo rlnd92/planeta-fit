@@ -939,6 +939,14 @@ dialog.modal, .drawer { border: 1px solid var(--line); }
 .brand { white-space: nowrap; flex: none; }
 @media (min-width: 1180px) { .site-nav { gap: 1.2rem; } .site-nav a { letter-spacing: .12em; } }
 @media (max-width: 1299px) and (min-width: 1180px) { .nav-status span { display: none; } }
+/* Con "Mis pedidos" visible son 8 enlaces: sin cortes de línea y algo más juntos,
+   y el horario queda solo como "● Abierto" para que todo quepa */
+@media (min-width: 1180px) {
+    .site-nav a { white-space: nowrap; }
+    .site-nav:has(#nav-orders:not([hidden])) { gap: .9rem; }
+    .site-nav:has(#nav-orders:not([hidden])) a { letter-spacing: .09em; }
+    .site-header:has(#nav-orders:not([hidden])) .nav-status span { display: none; }
+}
 @media (max-width: 480px) {
     .nav-status span { display: none; }
     .site-header .container { gap: .7rem; }
@@ -1153,6 +1161,58 @@ body:has(.site-header.menu-open) .wa-float { display: none; }
 }
 @keyframes swipe-nudge { 50% { transform: translateX(4px); } }
 @media (prefers-reduced-motion: reduce) { .swipe-hint { animation: none; } }
+
+/* ======================================================
+   MÓVIL: puntos, filtros del catálogo, reseñas y ritmo entre secciones
+   ====================================================== */
+.filters-toggle { display: none; }
+@media (max-width: 639px) {
+    /* Menos aire entre secciones */
+    .section:not(.about) { padding: 3rem 0; }
+    .section__head { margin-bottom: 1.4rem; }
+
+    /* Filas de chips que se deslizan: se desvanecen en el borde para avisar que hay más */
+    .cat-row, .gender-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 85%, transparent); }
+    .cat-row::-webkit-scrollbar, .gender-row::-webkit-scrollbar { display: none; }
+    .cat-row .chip, .gender-row .chip { flex: none; }
+    .cat-row .chip:last-child, .gender-row .chip:last-child { margin-right: 2rem; }
+
+    /* Filtros plegados tras un botón; la búsqueda queda siempre a la vista */
+    .toolbar { margin: 1rem 0 1.25rem; }
+    .toolbar .filters-actions { order: 1; }
+    .toolbar .filters { order: 2; display: none; padding: .4rem 0 .2rem; }
+    .toolbar.filters-open .filters { display: grid; animation: menu-in .25s var(--ease); }
+    .filters-toggle {
+        display: inline-flex; align-items: center; gap: .5rem; min-height: 40px; padding: .3rem .1rem;
+        border: 0; border-bottom: 2px solid var(--line-strong); background: none; color: var(--text);
+        font-family: var(--font-heading); font-weight: 600; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase;
+    }
+    .filters-toggle::after { content: "▾"; font-size: .9rem; transition: transform .2s; }
+    .filters-toggle[aria-expanded="true"] { border-bottom-color: var(--neon-cyan); box-shadow: 0 10px 14px -10px color-mix(in srgb, var(--neon-cyan) var(--glow-1), transparent); }
+    .filters-toggle[aria-expanded="true"]::after { transform: rotate(180deg); }
+    .filters-toggle__count { display: inline-grid; place-items: center; min-width: 1.2rem; height: 1.2rem; padding: 0 .25rem; background: var(--neon-pink); color: #fff; font-family: var(--font-tag); font-size: .68rem; letter-spacing: 0; }
+    .filters-toggle__count[hidden] { display: none; }
+    .filters-actions { justify-content: flex-start; column-gap: 1.1rem; }
+    .filters-actions #clear-filters { margin-left: auto; }
+
+    /* Puntos: teléfono y botón en una línea, tarjeta de 10 círculos compacta */
+    .points-card { gap: 1.4rem; }
+    .points-form { flex-wrap: nowrap; }
+    .points-form .input { flex: 1 1 auto; min-width: 0; }
+    .points-form .btn { flex: none; padding-inline: .9rem; }
+    .points-grid { max-width: 290px; gap: .45rem; }
+    .points-grid span { font-size: .78rem; }
+    .points-card::after { left: 0; right: auto; letter-spacing: .2em; font-size: .56rem; }
+
+    /* Reseñas: carrusel como el de ofertas */
+    .reviews {
+        display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 82%; gap: 1.25rem;
+        overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+        margin-inline: -1rem; padding: 0 1rem 1rem; scroll-padding-inline: 1rem;
+    }
+    .reviews::-webkit-scrollbar { display: none; }
+    .reviews > * { scroll-snap-align: start; }
+}
 
 /* Las coordenadas verticales solo caben cuando sobra margen a los lados */
 @media (max-width: 1319px) { .hero::after { display: none; } }

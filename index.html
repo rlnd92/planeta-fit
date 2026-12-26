@@ -129,7 +129,7 @@
                             <label class="sr-only" for="search">Buscar productos</label>
                             <input class="input" type="search" id="search" placeholder="Buscar por nombre, categoría o marca…" autocomplete="off">
                         </div>
-                        <div class="filters" role="group" aria-label="Filtros">
+                        <div class="filters" id="filters-panel" role="group" aria-label="Filtros">
                             <label class="field"><span>Talla</span><select id="f-size"><option value="">Todas</option></select></label>
                             <label class="field"><span>Color</span><select id="f-color"><option value="">Todos</option></select></label>
                             <label class="field"><span>Marca</span><select id="f-brand"><option value="">Todas</option></select></label>
@@ -152,6 +152,9 @@
                             </label>
                         </div>
                         <div class="filters-actions">
+                            <button type="button" class="filters-toggle" id="filters-toggle" aria-expanded="false" aria-controls="filters-panel">
+                                Filtros <span class="filters-toggle__count" id="filters-count" hidden></span>
+                            </button>
                             <span id="result-count" aria-live="polite"></span>
                             <button type="button" class="btn btn--sm btn--ghost" id="clear-filters" hidden>✕ Quitar filtros</button>
                         </div>
@@ -201,6 +204,7 @@
                 <div class="container">
                     <div class="section__head">
                         <h2 id="reviews-title">Lo que dicen <small id="reviews-avg"></small></h2>
+                        <span class="swipe-hint" aria-hidden="true">Desliza →</span>
                     </div>
                     <div class="reviews" id="reviews"></div>
                 </div>
