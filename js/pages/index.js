@@ -405,15 +405,15 @@ const renderProduct = () => {
   $("#pdp-body").innerHTML = `
     <div class="pdp">
       <div>${productArt(p, iconOf(p))}</div>
-      <div style="display:grid;gap:1rem;align-content:start">
+      <div class="pdp__info">
         <div>
           <p class="pdp__brand">${esc(p.brand)} · ${esc(categoryOf(p.category)?.name ?? "")} · ${esc(genderName(p.gender))}</p>
-          <div style="display:flex;gap:.3rem;margin:.4rem 0">${tagBadges(p)}</div>
+          <div class="pdp__tags">${tagBadges(p)}</div>
           <div class="pdp__price"><b>${money(unit)}</b>${offerHere ? `<s class="muted">${money(p.compareAt)}</s>` : ""}
             ${settings.exchangeRate ? `<span class="muted">${bs(unit)}</span>` : ""}</div>
           ${p.onSale ? `<p class="offer-note">${esc(p.offerNote || "Precio especial por tiempo limitado")}</p>${p.offerSizes?.length ? `<p class="offer-sizes">${esc(offerSizesText(p))}</p>` : ""}
             ${offerHere ? "" : `<p class="muted" style="font-size:.85rem">La talla ${esc(pdp.size)} no está en oferta: precio regular.</p>`}` : ""}
-          <p class="muted">${esc(p.description)}</p>
+          <p class="muted pdp__desc">${esc(p.description)}</p>
         </div>
         <fieldset class="field">
           <legend>Talla${p.sizes.length > 1 ? "" : ""}: <b style="color:var(--text)">${esc(pdp.size)}</b></legend>
@@ -433,17 +433,17 @@ const renderProduct = () => {
         <label class="field"><span>Notas (opcional)</span>
           <input id="pdp-note" maxlength="80" placeholder="Ej.: para regalo, sin etiqueta de precio" value="${esc(pdp.note)}">
         </label>
-        <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap">
+        <div class="pdp__buy">
           <div class="qty" role="group" aria-label="Cantidad">
             <button type="button" data-qty="-1" aria-label="Quitar uno" ${pdp.qty <= 1 ? "disabled" : ""}>−</button>
             <output aria-live="polite">${pdp.qty}</output>
             <button type="button" data-qty="1" aria-label="Agregar uno" ${pdp.qty >= canAdd ? "disabled" : ""}>+</button>
           </div>
-          <button type="button" class="btn btn--accent btn--big" id="pdp-add" style="flex:1" ${canAdd > 0 ? "" : "disabled"}>
+          <button type="button" class="btn btn--accent btn--big pdp__add" id="pdp-add" ${canAdd > 0 ? "" : "disabled"}>
             Agregar · ${money(unit * pdp.qty)}
           </button>
         </div>
-        <p class="muted" style="font-size:.82rem">SKU ${esc(p.sku)} · Cambios en 7 días con la etiqueta puesta.</p>
+        <p class="muted pdp__meta">SKU ${esc(p.sku)} · Cambios en 7 días con la etiqueta puesta.</p>
       </div>
     </div>`
 }
