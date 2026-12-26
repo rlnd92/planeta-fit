@@ -1214,6 +1214,64 @@ body:has(.site-header.menu-open) .wa-float { display: none; }
     .reviews > * { scroll-snap-align: start; }
 }
 
+/* ---------- CARRITO Y CHECKOUT ---------- */
+.cart-note { font-size: .8rem; }
+.cart-actions { display: flex; gap: .5rem; }
+.cart-actions__send { flex: 1; }
+.cart-done { text-align: center; display: grid; gap: .6rem; padding: 1rem 0; }
+.cart-done__icon { font-size: 3.5rem; }
+.cart-done__number { font-size: 2rem; }
+/* En escritorio los totales ya están fijos en el pie: el resumen dentro del formulario sobra */
+.totals-recap { display: none; }
+
+@media (max-width: 600px) {
+    .drawer { border-left: 0; }
+    .drawer__head { padding: .7rem 1rem; }
+    .drawer__head h2 { font-size: 1.2rem; }
+    .drawer__head .icon-btn { width: 40px; height: 40px; }
+    .drawer > div:has(> #cart-steps) { padding-inline: 1rem !important; margin-top: .6rem !important; }
+    /* Lo que sube al hacer scroll se desvanece bajo los pasos en vez de cortarse en seco */
+    .drawer__body {
+        padding: 1rem 1rem 1.25rem; gap: .9rem;
+        -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14px);
+                mask-image: linear-gradient(to bottom, transparent, #000 14px);
+    }
+    .drawer__foot {
+        padding: .75rem 1rem calc(.75rem + env(safe-area-inset-bottom)); gap: .5rem;
+        background: var(--surface);
+        box-shadow: 0 -12px 20px -14px rgb(0 0 0 / .6);
+    }
+    .totals { font-size: .88rem; gap: .2rem; }
+    .totals .is-total { font-size: 1.2rem; padding-top: .3rem; }
+    .totals .bs { font-size: .76rem; }
+    .cart-note { font-size: .74rem; line-height: 1.35; }
+
+    /* Líneas del carrito: botones − / + del tamaño del dedo */
+    .cart-line { grid-template-columns: 56px 1fr auto; gap: .7rem; }
+    .cart-line .qty button { width: 38px; height: 38px; font-size: 1.1rem; }
+    .cart-line .link-btn { padding: .35rem 0; }
+
+    /* Paso 2: el pie solo lleva los botones (el de enviar ya dice el total);
+       el desglose completo pasa al final del formulario */
+    .drawer[data-step="2"] .drawer__foot .totals { display: none; }
+    .totals-recap { display: grid; gap: .5rem; padding-top: .9rem; border-top: 1px solid var(--line); }
+    .totals-recap__title { font-family: var(--font-tag); font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    .cart-actions__back { padding-inline: .9rem; flex: none; }
+    .cart-actions__send { white-space: nowrap; letter-spacing: .06em; font-size: .8rem; padding-inline: .6rem; }
+    .option-cards--grid .option-card { padding: .65rem .5rem; gap: .5rem; }
+    .option-card small { font-size: .78rem; }
+
+    /* Paso 3: confirmación más compacta para que el pago se vea sin bajar tanto */
+    .cart-done { padding: .25rem 0; gap: .45rem; font-size: .92rem; }
+    .cart-done__icon { font-size: 2.6rem; }
+    .cart-done__number { font-size: 1.7rem; }
+    .cart-wa { white-space: nowrap; letter-spacing: .05em; font-size: .78rem; }
+}
+@media (max-width: 360px) {
+    .cart-actions__back span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .cart-actions__send { font-size: .74rem; letter-spacing: .03em; }
+}
+
 /* Las coordenadas verticales solo caben cuando sobra margen a los lados */
 @media (max-width: 1319px) { .hero::after { display: none; } }
 /* En el móvil el header no necesita tanta altura */

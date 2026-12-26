@@ -521,6 +521,7 @@ const totalsHTML = (t) => `
   </div>`
 
 const renderSteps = () => {
+  drawer.dataset.step = step   // el CSS móvil cambia el pie según el paso
   $$("#cart-steps span").forEach((s, i) => {
     s.classList.toggle("done", i + 1 < step)
     if (i + 1 === step) s.setAttribute("aria-current", "step"); else s.removeAttribute("aria-current")
@@ -565,7 +566,7 @@ const renderCart = () => {
         </div>`
     }).join("")
     foot.innerHTML = `${totalsHTML(t)}
-      <p class="muted" style="font-size:.8rem">El delivery ($${Number(settings.deliveryFee).toFixed(2)}) se suma en el siguiente paso si lo eliges.</p>
+      <p class="muted cart-note">El delivery ($${Number(settings.deliveryFee).toFixed(2)}) se suma en el siguiente paso si lo eliges.</p>
       <button type="button" class="btn btn--accent btn--big btn--block" data-next ${t.stockIssues.length || !settings.ordersOpen ? "disabled" : ""}>
         ${settings.ordersOpen ? "Continuar" : "Pedidos online en pausa"}
       </button>`
@@ -606,12 +607,13 @@ const renderCart = () => {
             : `<span class="muted" style="font-size:.85rem">${t.total >= pointsCard.minOrder ? "Esta compra te suma 1 punto ✓" : `Compras de $${pointsCard.minOrder} o más suman 1 punto.`}</span>`}
         </div>` : ""}
       <label class="field"><span>Notas para la tienda (opcional)</span><textarea name="notes" rows="2" maxlength="300">${esc(form.notes)}</textarea></label>
+      <div class="totals-recap"><p class="totals-recap__title">Resumen</p>${totalsHTML(t)}</div>
       <p class="field-error" id="order-error" role="alert"></p>
     </form>`
   foot.innerHTML = `${totalsHTML(t)}
-    <div style="display:flex;gap:.5rem">
-      <button type="button" class="btn" data-back>← Atrás</button>
-      <button type="submit" form="order-form" class="btn btn--accent btn--big" style="flex:1" id="send-order">Enviar pedido · ${money(t.total)}</button>
+    <div class="cart-actions">
+      <button type="button" class="btn cart-actions__back" data-back>← <span>Atrás</span></button>
+      <button type="submit" form="order-form" class="btn btn--accent btn--big cart-actions__send" id="send-order">Enviar pedido · ${money(t.total)}</button>
     </div>`
 }
 
@@ -682,9 +684,9 @@ const renderConfirmation = (body, foot) => {
   $("#cart-title").textContent = "¡Pedido enviado!"
   const waText = encodeURIComponent(`Hola Planeta Fit 👋 Acabo de hacer el pedido ${formatOrderNumber(o.number)} por ${money(o.total)} (${methodName(o.paymentMethod)}).`)
   body.innerHTML = `
-    <div style="text-align:center;display:grid;gap:.6rem;padding:1rem 0">
-      <div style="font-size:3.5rem">🚀</div>
-      <h3 style="font-size:2rem">${formatOrderNumber(o.number)}</h3>
+    <div class="cart-done">
+      <div class="cart-done__icon" aria-hidden="true">🚀</div>
+      <h3 class="cart-done__number">${formatOrderNumber(o.number)}</h3>
       <p>Gracias, <b>${esc(o.customer.name)}</b>. Recibimos tu pedido ${typeInfo(o.type).icon} <b>${esc(typeInfo(o.type).name)}</b>.</p>
       <p class="muted">Te avisaremos por WhatsApp. Puedes seguirlo aquí mismo en tiempo real.</p>
     </div>
@@ -693,7 +695,7 @@ const renderConfirmation = (body, foot) => {
       <span class="muted">La tienda confirma el pago y empieza a preparar tu pedido.</span></div>`
   foot.innerHTML = `
     <button type="button" class="btn btn--accent btn--big btn--block" data-track>Seguir mi pedido</button>
-    <a class="btn btn--block" href="${business.whatsappLink}?text=${waText}" target="_blank" rel="noopener">💬 Enviar comprobante por WhatsApp</a>`
+    <a class="btn btn--block cart-wa" href="${business.whatsappLink}?text=${waText}" target="_blank" rel="noopener">💬 Enviar comprobante por WhatsApp</a>`
 }
 
 // ========================
