@@ -1054,6 +1054,33 @@ body:has(.site-header.menu-open) .wa-float { display: none; }
     box-shadow: 0 14px 18px -14px color-mix(in srgb, var(--neon-lime) var(--glow-1), transparent);
 }
 
+/* ---------- Hero: escudo grande y centrado, debajo la región, PLANETA y FIT en azul ---------- */
+.hero__brand { display: grid; justify-items: center; text-align: center; gap: .3rem; }
+.hero__brand .hero__logo { width: clamp(200px, 26vw, 300px); margin-bottom: .9rem; }
+/* Línea neón a ambos lados de la región, para que quede centrada */
+.hero__brand .kicker { margin-bottom: .5rem; }
+.hero__brand .kicker::after {
+    content: ""; width: 1.8rem; height: 2px; background: var(--neon-cyan);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--neon-cyan) var(--glow-1), transparent), 0 0 14px color-mix(in srgb, var(--neon-cyan) var(--glow-2), transparent);
+}
+.hero__brand h1 { display: grid; justify-items: center; font-size: clamp(3.2rem, 13vw, 6.8rem); line-height: .88; }
+.hero__brand h1 em { display: block; font-size: .92em; }   /* margin-right: -.3em ya compensa el espaciado */
+.hero__info { display: grid; gap: 1.1rem; }
+@media (min-width: 860px) {
+    .hero .container { grid-template-columns: 1fr 1fr; align-items: center; column-gap: clamp(2rem, 5vw, 4.5rem); }
+    /* El título se mide por la columna (la mitad de la pantalla), no por todo el ancho */
+    .hero__brand h1 { font-size: clamp(3.4rem, 8.2vw, 6.8rem); }
+}
+/* En el móvil todo va apilado y centrado bajo el escudo */
+@media (max-width: 859px) {
+    .hero .container { gap: 2.25rem; }
+    .hero__info { justify-items: center; text-align: center; }
+    .hero__info .hero__actions, .hero__info .hero__stats { justify-content: center; }
+    .hero__stats::before { left: 50%; transform: translateX(-50%); }
+    .hero__brand .kicker { gap: .5rem; letter-spacing: .14em; white-space: nowrap; font-size: .68rem; }
+    .hero__brand .kicker::before, .hero__brand .kicker::after { width: 1.1rem; }
+}
+
 /* Las coordenadas verticales solo caben cuando sobra margen a los lados */
 @media (max-width: 1319px) { .hero::after { display: none; } }
 /* En el móvil el header no necesita tanta altura */
