@@ -1079,30 +1079,18 @@ body:has(.site-header.menu-open) .wa-float { display: none; }
 
 /* ---------- Footer: escudo centrado arriba, tres columnas debajo ---------- */
 .site-footer .footer-end { display: block; }   /* no usa la grilla de 3 columnas */
-.footer-brand { display: grid; justify-items: center; gap: .7rem; margin-top: 3rem; padding-top: 2.5rem; text-align: center; position: relative; }
-.footer-brand::before {   /* línea neón corta, centrada sobre la marca */
-    content: ""; position: absolute; top: 0; left: 50%; width: 7rem; height: 2px; transform: translateX(-50%);
+.footer-brand { display: grid; justify-items: center; gap: 1.1rem; margin-top: 3rem; text-align: center; }
+/* Línea neón corta entre el escudo y el eslogan */
+.footer-brand::after {
+    content: ""; order: 1; width: 7rem; height: 2px;
     background: linear-gradient(90deg, var(--neon-pink), var(--neon-violet), var(--neon-cyan));
     box-shadow: 0 0 10px color-mix(in srgb, var(--neon-violet) var(--glow-1), transparent);
 }
-.site-footer .footer-brand .brand { flex-direction: column; gap: .8rem; font-size: 1.5rem; letter-spacing: .14em; color: var(--text); text-decoration: none; }
+.footer-brand .footer-brand__slogan { order: 2; }
+.site-footer .footer-brand .brand { display: block; line-height: 0; }
 .site-footer .footer-brand .brand img {
-    width: clamp(104px, 22vw, 132px); height: auto;
+    width: clamp(110px, 24vw, 150px); height: auto;
     filter: drop-shadow(0 0 16px color-mix(in srgb, var(--neon-violet) var(--glow-2), transparent)) drop-shadow(0 0 30px color-mix(in srgb, var(--neon-cyan) var(--glow-3), transparent));
-}
-/* Firma del cierre: el título apilado PLANETA / FIT (el que estaba en el inicio), a lo grande.
-   Reemplaza a la antigua firma en contorno; FIT va en el azul con degradado del escudo */
-.footer-title {
-    display: grid; justify-items: center; margin: 3.5rem 0 0; white-space: nowrap;
-    font-family: var(--font-display); font-weight: 700; font-size: clamp(3.4rem, 15vw, 11rem); line-height: .86; letter-spacing: -.005em;
-    color: var(--text); text-transform: uppercase;
-    text-shadow: 0 0 30px color-mix(in srgb, var(--neon-violet) 22%, transparent);
-}
-.footer-title em {
-    font-style: normal; font-size: .92em; color: var(--accent); background: var(--logo-blue);
-    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-    letter-spacing: .3em; margin-right: -.3em;
-    filter: drop-shadow(0 0 14px color-mix(in srgb, var(--neon-cyan) var(--glow-2), transparent));
 }
 .footer-brand__slogan { font-family: var(--font-tag); font-size: .7rem; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
 @media (min-width: 800px) { .site-footer .container { grid-template-columns: 1.2fr 1fr 1fr; } }
