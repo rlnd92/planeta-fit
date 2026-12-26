@@ -949,8 +949,6 @@ dialog.modal, .drawer { border: 1px solid var(--line); }
     .brand { gap: .55rem; font-size: 1.05rem; white-space: nowrap; }
     .cart-btn { padding-inline: .8rem; }
 }
-/* Con el botón del menú no cabe el nombre: el escudo ya dice PLANETA FIT */
-@media (max-width: 480px) { .brand span { display: none; } }
 body:has(.site-header.menu-open) .wa-float { display: none; }
 
 /* ---------- Filtros del catálogo: público, sección y tipo ---------- */
@@ -1064,6 +1062,22 @@ body:has(.site-header.menu-open) .wa-float { display: none; }
     .brand img { width: 54px; height: 54px; }
     .section, #tienda, #inicio { scroll-margin-top: 80px; }
 }
+/* Móvil: escudo + PLANETA FIT + estado + carrito + menú en una sola fila.
+   El estado queda solo como punto (su texto sigue en el aria-label del enlace) */
+@media (max-width: 480px) {
+    .site-header .container { gap: .5rem; }
+    .brand { gap: .5rem; font-size: .95rem; letter-spacing: .06em; }
+    .nav-status { padding-inline: .3rem; }
+    .nav-status b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .cart-btn { padding-inline: .65rem; gap: .35rem; }
+    .menu-btn { width: 44px; }
+}
+@media (max-width: 360px) {
+    .brand img { width: 46px; height: 46px; }
+    .brand { font-size: .85rem; gap: .4rem; }
+}
+/* El botón flotante de WhatsApp no debe tapar la firma del footer */
+@media (max-width: 760px) { .site-footer { padding-bottom: 5.5rem; } }
 
 /* ========== IMPRESIÓN (tickets) ========== */
 
