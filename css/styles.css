@@ -1052,9 +1052,12 @@ body:has(.site-header.menu-open) .wa-float { display: none; }
 /* ---------- Hero: región arriba y el escudo (que es el h1) bien grande y centrado ---------- */
 .hero__brand { display: grid; justify-items: center; text-align: center; gap: .35rem; }
 .hero h1.hero__title { margin: 0; line-height: 0; font-size: 1rem; }
-.hero__brand .hero__logo { width: clamp(280px, 42vw, 540px); margin: -.6rem 0 0; }
+/* La imagen del escudo trae ~7.6% de aire transparente arriba: se compensa según su ancho
+   para que la región quede justo sobre el borde del escudo */
+.hero__brand { --logo-w: clamp(280px, 42vw, 540px); }
+.hero__brand .hero__logo { width: var(--logo-w); margin: calc(var(--logo-w) * -0.076 + .35rem) 0 0; }
 /* La región baja y se pega al escudo, más clara, para contrastar con él */
-.hero__brand .kicker { position: relative; z-index: 1; margin-top: 1.5rem; color: var(--text); font-size: .78rem; text-shadow: 0 0 12px var(--bg), 0 0 4px var(--bg); }
+.hero__brand .kicker { position: relative; z-index: 1; margin-top: 2.5rem; color: var(--text); font-size: .78rem; text-shadow: 0 0 12px var(--bg), 0 0 4px var(--bg); }
 /* Línea neón a ambos lados de la región, para que quede centrada */
 .hero__brand .kicker::after {
     content: ""; width: 1.8rem; height: 2px; background: var(--neon-cyan);
@@ -1075,9 +1078,10 @@ body:has(.site-header.menu-open) .wa-float { display: none; }
 }
 
 /* ---------- Footer: escudo centrado arriba, tres columnas debajo ---------- */
-.footer-brand { grid-column: 1 / -1; display: grid; justify-items: center; gap: .7rem; padding-bottom: 2rem; text-align: center; position: relative; }
-.footer-brand::after {   /* subrayado neón corto, centrado bajo la marca */
-    content: ""; position: absolute; bottom: 0; left: 50%; width: 7rem; height: 2px; transform: translateX(-50%);
+.site-footer .footer-end { display: block; }   /* no usa la grilla de 3 columnas */
+.footer-brand { display: grid; justify-items: center; gap: .7rem; margin-top: 3rem; padding-top: 2.5rem; text-align: center; position: relative; }
+.footer-brand::before {   /* línea neón corta, centrada sobre la marca */
+    content: ""; position: absolute; top: 0; left: 50%; width: 7rem; height: 2px; transform: translateX(-50%);
     background: linear-gradient(90deg, var(--neon-pink), var(--neon-violet), var(--neon-cyan));
     box-shadow: 0 0 10px color-mix(in srgb, var(--neon-violet) var(--glow-1), transparent);
 }
