@@ -84,6 +84,7 @@ window.addEventListener("resize", () => { if (menuOpen()) header.style.setProper
 const renderStatic = () => {
   $("#hero-region").textContent = business.region
   $("#hero-slogan").textContent = business.slogan + "."
+  $("#footer-slogan").textContent = business.slogan + "."
   $("#hero-tagline").textContent = business.tagline + "."
   ;["#hero-wa", "#footer-wa", "#wa-float", "#about-wa"].forEach(s => { $(s).href = business.whatsappLink })
   $("#store-map").src = mapEmbedURL()

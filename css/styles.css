@@ -835,7 +835,8 @@ dialog.modal, .drawer { border: 1px solid var(--line); }
 }
 .site-footer .brand img { width: 84px; height: 84px; }
 .site-footer h2 { font-family: var(--font-tag); font-weight: 500; font-size: .7rem; letter-spacing: .22em; color: var(--neon-cyan); }
-.site-footer .container > div:nth-child(3) h2 { color: var(--neon-pink); }
+.footer-col--visit h2 { color: var(--neon-violet); }
+.footer-col--social h2 { color: var(--neon-pink); }
 .site-footer::after {
     content: "PLANETA FIT"; display: block; margin-top: 3rem; text-align: center; white-space: nowrap;
     font-family: var(--font-display); font-weight: 700; font-size: clamp(3rem, 14vw, 12.5rem); line-height: .8;
@@ -845,7 +846,7 @@ dialog.modal, .drawer { border: 1px solid var(--line); }
 /* En el modo claro el footer es una pared negra: ahí los neones brillan como de noche */
 [data-theme="light"] .site-footer {
     --surface: #111111; --text: #f2f2f0; --muted: #9a9790; --line: #2a2a2a; --line-strong: #3d3d3d;
-    --accent: #1aa7f5; --accent-ink: #0a0a0b;
+    --accent: #1aa7f5; --accent-ink: #0a0a0b; --logo-blue: linear-gradient(180deg, #19b2fa, #0a80e6);
     --neon-pink: #ff2d95; --neon-cyan: #19c3ff; --neon-violet: #a24bff; --neon-yellow: #ffd21f; --neon-lime: #c6f135;
     --glow-1: 70%; --glow-2: 35%;
     color: var(--text);
@@ -1054,22 +1055,18 @@ body:has(.site-header.menu-open) .wa-float { display: none; }
     box-shadow: 0 14px 18px -14px color-mix(in srgb, var(--neon-lime) var(--glow-1), transparent);
 }
 
-/* ---------- Hero: escudo grande y centrado, debajo la región, PLANETA y FIT en azul ---------- */
-.hero__brand { display: grid; justify-items: center; text-align: center; gap: .3rem; }
-.hero__brand .hero__logo { width: clamp(200px, 26vw, 300px); margin-bottom: .9rem; }
+/* ---------- Hero: región arriba y el escudo (que es el h1) bien grande y centrado ---------- */
+.hero__brand { display: grid; justify-items: center; text-align: center; gap: 1rem; }
+.hero h1.hero__title { margin: 0; line-height: 0; font-size: 1rem; }
+.hero__brand .hero__logo { width: clamp(250px, 34vw, 420px); margin: 0; }
 /* Línea neón a ambos lados de la región, para que quede centrada */
-.hero__brand .kicker { margin-bottom: .5rem; }
 .hero__brand .kicker::after {
     content: ""; width: 1.8rem; height: 2px; background: var(--neon-cyan);
     box-shadow: 0 0 6px color-mix(in srgb, var(--neon-cyan) var(--glow-1), transparent), 0 0 14px color-mix(in srgb, var(--neon-cyan) var(--glow-2), transparent);
 }
-.hero__brand h1 { display: grid; justify-items: center; font-size: clamp(3.2rem, 13vw, 6.8rem); line-height: .88; }
-.hero__brand h1 em { display: block; font-size: .92em; }   /* margin-right: -.3em ya compensa el espaciado */
 .hero__info { display: grid; gap: 1.1rem; }
 @media (min-width: 860px) {
     .hero .container { grid-template-columns: 1fr 1fr; align-items: center; column-gap: clamp(2rem, 5vw, 4.5rem); }
-    /* El título se mide por la columna (la mitad de la pantalla), no por todo el ancho */
-    .hero__brand h1 { font-size: clamp(3.4rem, 8.2vw, 6.8rem); }
 }
 /* En el móvil todo va apilado y centrado bajo el escudo */
 @media (max-width: 859px) {
@@ -1080,6 +1077,33 @@ body:has(.site-header.menu-open) .wa-float { display: none; }
     .hero__brand .kicker { gap: .5rem; letter-spacing: .14em; white-space: nowrap; font-size: .68rem; }
     .hero__brand .kicker::before, .hero__brand .kicker::after { width: 1.1rem; }
 }
+
+/* ---------- Footer: escudo centrado arriba, tres columnas debajo ---------- */
+.footer-brand { grid-column: 1 / -1; display: grid; justify-items: center; gap: .7rem; padding-bottom: 2rem; text-align: center; position: relative; }
+.footer-brand::after {   /* subrayado neón corto, centrado bajo la marca */
+    content: ""; position: absolute; bottom: 0; left: 50%; width: 7rem; height: 2px; transform: translateX(-50%);
+    background: linear-gradient(90deg, var(--neon-pink), var(--neon-violet), var(--neon-cyan));
+    box-shadow: 0 0 10px color-mix(in srgb, var(--neon-violet) var(--glow-1), transparent);
+}
+.site-footer .footer-brand .brand { flex-direction: column; gap: .8rem; font-size: 1.5rem; letter-spacing: .14em; color: var(--text); text-decoration: none; }
+.site-footer .footer-brand .brand img {
+    width: clamp(104px, 22vw, 132px); height: auto;
+    filter: drop-shadow(0 0 16px color-mix(in srgb, var(--neon-violet) var(--glow-2), transparent)) drop-shadow(0 0 30px color-mix(in srgb, var(--neon-cyan) var(--glow-3), transparent));
+}
+/* Título apilado PLANETA / FIT (el que antes estaba en el inicio): FIT azul como en el escudo */
+.footer-title {
+    display: grid; justify-items: center;
+    font-family: var(--font-display); font-weight: 700; font-size: clamp(2.6rem, 9vw, 4.4rem); line-height: .9; letter-spacing: -.005em;
+    color: var(--text); text-transform: uppercase;
+}
+.footer-title em {
+    font-style: normal; font-size: .92em; color: var(--accent); background: var(--logo-blue);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: .3em; margin-right: -.3em;
+    filter: drop-shadow(0 0 14px color-mix(in srgb, var(--neon-cyan) var(--glow-2), transparent));
+}
+.footer-brand__slogan { font-family: var(--font-tag); font-size: .7rem; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+@media (min-width: 800px) { .site-footer .container { grid-template-columns: 1.2fr 1fr 1fr; } }
 
 /* Las coordenadas verticales solo caben cuando sobra margen a los lados */
 @media (max-width: 1319px) { .hero::after { display: none; } }

@@ -70,9 +70,9 @@
             <section class="hero" aria-labelledby="hero-title">
                 <div class="container">
                     <div class="hero__brand">
-                        <img class="hero__logo" src="assets/img/logo.png" alt="" width="300" height="300">
                         <p class="kicker" id="hero-region">Barquisimeto · Venezuela</p>
-                        <h1 id="hero-title"><span>Planeta</span> <em>Fit</em></h1>
+                        <!-- El escudo es el título de la página: su alt da el nombre a lectores de pantalla y buscadores -->
+                        <h1 id="hero-title" class="hero__title"><img class="hero__logo" src="assets/img/logo.png" alt="Planeta Fit" width="420" height="420"></h1>
                     </div>
                     <div class="hero__info">
                         <p class="hero__slogan"><b id="hero-slogan">Tu estilo, tu actitud.</b> <span id="hero-tagline">La mejor ropa streetwear y deportiva.</span></p>
@@ -226,16 +226,20 @@
         <!-- FOOTER -->
         <footer class="site-footer" id="tienda">
             <div class="container">
-                <div style="display:grid;gap:.75rem">
-                    <a class="brand" href="#inicio"><img src="assets/img/logo.png" alt="" width="64" height="64"><span>Planeta <b>Fit</b></span></a>
-                    <p class="muted" id="footer-address"></p>
-                    <p><a id="footer-map" href="#" target="_blank" rel="noopener">📍 Cómo llegar</a></p>
+                <div class="footer-brand">
+                    <a class="brand" href="#inicio" aria-label="Planeta Fit, volver al inicio"><img src="assets/img/logo.png" alt="" width="132" height="132"><span class="footer-title"><span>Planeta</span> <em>Fit</em></span></a>
+                    <p class="footer-brand__slogan" id="footer-slogan">Tu estilo, tu actitud.</p>
                 </div>
-                <div>
+                <div class="footer-col footer-col--visit">
+                    <h2>Visítanos</h2>
+                    <p class="muted" id="footer-address"></p>
+                    <p style="margin-top:.6rem"><a id="footer-map" href="#" target="_blank" rel="noopener">📍 Cómo llegar</a></p>
+                </div>
+                <div class="footer-col footer-col--hours">
                     <h2>Horario</h2>
                     <table class="hours" id="hours"><caption class="sr-only">Horario de la tienda</caption></table>
                 </div>
-                <div>
+                <div class="footer-col footer-col--social">
                     <h2>Síguenos</h2>
                     <ul>
                         <li><a id="footer-wa" href="#" target="_blank" rel="noopener">💬 WhatsApp</a></li>
