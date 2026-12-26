@@ -186,3 +186,92 @@ body.panel { background: var(--bg); min-height: 100vh; }
 .variant-picker .opts { display: flex; flex-wrap: wrap; gap: .4rem; }
 .variant-picker .chip small { color: var(--muted); font-size: .72rem; }
 .variant-picker .chip[aria-pressed="true"] small { color: inherit; opacity: .7; }
+
+/* ======================================================
+   MÓVIL (≤ 760px): header compacto, pestañas fijas, tablas como tarjetas
+   ====================================================== */
+@media (max-width: 760px) {
+    /* Header: ya no se queda pegado (ocupaba media pantalla); se pegan las pestañas */
+    .panel-header { position: relative; gap: .7rem 1rem; padding: .8rem 1rem 1rem; }
+    .panel-brand { flex: 1 1 auto; min-width: 0; }
+    .panel-brand img { width: 48px; height: 48px; }
+    .panel-brand h1 { font-size: 1.1rem; white-space: nowrap; }
+    .panel-actions { gap: .4rem .6rem; }
+    .panel-clock { font-size: 1rem; }
+    /* Cifras en una sola fila que se desliza */
+    .panel-stats {
+        order: 3; flex: 1 0 100%; flex-wrap: nowrap; gap: 1rem; overflow-x: auto;
+        margin-inline: -1rem; padding: 0 1rem .9rem; scrollbar-width: none;
+    }
+    .panel-stats::-webkit-scrollbar { display: none; }
+    .panel-stats div { min-width: 6.5rem; flex: none; }
+    .panel-stats dd { font-size: 1.15rem; }
+
+    .panel-tabs {
+        position: sticky; top: 0; z-index: 39; padding: 0 .4rem; scrollbar-width: none;
+        scroll-snap-type: x proximity; scroll-padding-inline: .4rem;
+        /* Se desvanece en el borde derecho para avisar que hay más pestañas */
+        mask-image: linear-gradient(90deg, #000 85%, transparent);
+    }
+    .panel-tabs::-webkit-scrollbar { display: none; }
+    .panel-tabs [role="tab"] { padding: .85rem .75rem; scroll-snap-align: start; }
+    .panel-tabs [role="tab"]:last-child { margin-right: 2.5rem; }
+
+    .panel-main { padding: 1rem; gap: 1rem; }
+    .section-title h2 { font-size: 1.2rem; }
+    .kpis { grid-template-columns: repeat(2, 1fr); gap: .6rem; }
+    .kpi dd { font-size: 1.5rem; }
+    .kpi--accent { grid-column: 1 / -1; }
+    .toolbar-row .field { min-width: 0; flex: 1 1 9rem; }
+    .toolbar-row .field--grow { flex-basis: 100%; }
+    .bar { grid-template-columns: minmax(5.5rem, 1fr) 1.4fr auto; }
+
+    /* Tablas → tarjetas: cada fila es un bloque y cada dato lleva su título encima
+       (el título sale de data-label, que pone ui.js) */
+    .table-wrap { overflow-x: visible; }
+    .data-table > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .data-table, .data-table > tbody { display: block; }
+    .data-table > tbody > tr {
+        display: grid; grid-template-columns: 1fr 1fr; gap: .55rem 1rem; align-items: start;
+        padding: .9rem 0; border-bottom: 1px solid var(--line-strong);
+    }
+    .data-table > tbody > tr:last-child { border-bottom: 0; }
+    .data-table > tbody > tr:hover > td { background: none; }
+    .data-table > tbody > tr > td, .data-table > tbody > tr > th {
+        min-width: 0; padding: 0; border: 0; text-align: left; overflow-wrap: anywhere;
+    }
+    .data-table > tbody > tr > td[data-label]:not([data-label=""])::before {
+        content: attr(data-label); display: block; margin-bottom: .2rem;
+        font-family: var(--font-tag); font-size: .6rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+    }
+    /* La primera celda (producto, pedido, cliente, día) es el título de la tarjeta */
+    .data-table > tbody > tr > :first-child { grid-column: 1 / -1; font-size: 1rem; }
+    .data-table > tbody > tr > :first-child::before { display: none !important; }
+    .data-table > tbody > tr > th[scope="row"] { color: var(--text); font-family: var(--font-heading); text-transform: uppercase; letter-spacing: .1em; font-size: .85rem; }
+    .data-table > tbody > tr > [colspan] { grid-column: 1 / -1; }
+    .data-table > tbody > tr > td:has(.stock-grid, .actions) { grid-column: 1 / -1; }
+    .data-table > tbody > tr > td:has(.stock-grid) { overflow-x: auto; }
+    .data-table .num { text-align: left; white-space: normal; }
+    .data-table .actions { justify-content: flex-start; }
+    .data-table .input, .data-table select { width: 100%; max-width: 100%; }
+    .cell-product { min-width: 0; }
+
+    /* Tablero de pedidos: una columna por pantalla, se desliza de lado con imán */
+    .board {
+        grid-auto-columns: calc(100% - 2.5rem); gap: 1.25rem; padding: 1rem;
+        scroll-snap-type: x mandatory; scroll-padding-inline: 1rem; overscroll-behavior-x: contain;
+    }
+    .column { min-height: 50vh; scroll-snap-align: start; }
+
+    .pos { padding: 1rem; }
+    .pos-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem .8rem; }
+    .reviews { grid-template-columns: 1fr; }
+    dialog.modal--wide { width: 100%; max-width: 100%; margin: auto 0 0; max-height: 92dvh; }
+    .editor-grid { grid-template-columns: 1fr 1fr; }
+    .stock-grid input { width: 3.4rem; }
+    .login__box img { width: 104px; height: 104px; }
+}
+@media (max-width: 420px) {
+    .editor-grid { grid-template-columns: 1fr; }
+    .panel-actions .btn--sm { padding-inline: .6rem; }
+}

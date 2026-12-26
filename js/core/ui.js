@@ -33,6 +33,38 @@ export const toast = (message, kind = "") => {
 }
 
 // ========================
+// TABLAS EN EL MÓVIL
+// ========================
+
+// En pantallas angostas cada fila de .data-table se muestra como tarjeta (ver panel.css).
+// Para eso cada celda lleva data-label con el título de su columna; se pone solo,
+// también en las tablas que se dibujan después (todas las páginas renderizan con innerHTML).
+const labelTable = (table) => {
+  const heads = []
+  table.querySelectorAll(":scope > thead > tr > th").forEach(th => {
+    for (let i = 0; i < th.colSpan; i++) heads.push(th.textContent.trim())
+  })
+  if (!heads.length) return
+  table.querySelectorAll(":scope > tbody > tr").forEach(tr => {
+    let col = 0
+    for (const cell of tr.children) {
+      if (!cell.hasAttribute("data-label") && cell.colSpan === 1) cell.dataset.label = heads[col] ?? ""
+      col += cell.colSpan
+    }
+  })
+}
+const labelTables = (root) => root.querySelectorAll?.(".data-table").forEach(labelTable)
+if (typeof document !== "undefined" && typeof MutationObserver !== "undefined") {
+  const start = () => {
+    if (!document.body.classList.contains("panel")) return
+    labelTables(document)
+    new MutationObserver(() => labelTables(document)).observe(document.body, { childList: true, subtree: true })
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start)
+  else start()
+}
+
+// ========================
 // PESTAÑAS (role="tablist"): flechas, Inicio/Fin y recordar la última
 // ========================
 
@@ -47,6 +79,8 @@ export const setupTabs = (tablist, { storageKey = null, onChange = () => {} } = 
       if (panel) panel.hidden = !on
     })
     if (focus) tab.focus()
+    // En el móvil las pestañas se deslizan: la elegida siempre queda a la vista
+    tab.scrollIntoView({ block: "nearest", inline: "nearest" })
     if (storageKey) try { sessionStorage.setItem(storageKey, tab.id) } catch { /* */ }
     onChange(tab.id.replace(/^tab-/, ""))
   }
