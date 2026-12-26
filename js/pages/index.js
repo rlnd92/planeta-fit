@@ -718,8 +718,8 @@ const renderTracking = () => {
       : `<ol class="track-steps">${flow.map((s, i) => {
           const time = s === "nuevo" ? o.createdAt : o.times?.[s]
           return `<li class="${i < current || (i === current && i === flow.length - 1) ? "done" : i === current ? "current" : ""}" ${i === current ? 'aria-current="step"' : ""}>
-            ${esc(statusLabel(s, o.type))}${time && i <= current ? `<time>${formatTime(time)}</time>` : ""}</li>`
-        }).join("")}</ol>`
+            <span class="track-steps__label">${esc(statusLabel(s, o.type))}</span>${time && i <= current ? `<time>${formatTime(time)}</time>` : ""}</li>`
+        }).join("")}</ol>${trackNow(o, flow, current)}`
     const canReview = o.status === "entregado" && !reviewed.includes(o.id)
     return `<article class="tracker">
         <div class="tracker__head">
@@ -727,15 +727,28 @@ const renderTracking = () => {
           <span class="badge ${o.paymentStatus === "confirmado" ? "badge--paid" : "badge--pending"}">${o.paymentStatus === "confirmado" ? "✓ Pago confirmado" : "🕓 Pago por confirmar"}</span>
         </div>
         ${steps}
-        <p class="muted" style="font-size:.88rem">${o.items.map(l => `${l.quantity}× ${esc(l.name)} (${esc(l.size)}, ${esc(l.color)})`).join(" · ")} — <b style="color:var(--text)">${money(o.total)}</b></p>
+        <ul class="track-items">${o.items.map(l => `<li><span>${l.quantity}×</span> ${esc(l.name)} <small>${esc(l.size)} · ${esc(l.color)}</small></li>`).join("")}
+          <li class="track-items__total"><span>Total</span><b>${money(o.total)}</b></li></ul>
         ${o.pointEarned ? `<p class="badge badge--paid">⭐ +1 Planeta Point</p>` : ""}
         ${canReview ? reviewForm(o) : ""}
       </article>`
   }).join("")
 }
 
+// Resumen para móvil: la barra de puntos no muestra textos, así que aquí va el
+// estado actual en grande, su hora y el paso que sigue. Los lectores de pantalla
+// ya leen la lista de pasos completa, por eso va oculto para ellos.
+const trackNow = (o, flow, current) => {
+  const s = flow[current]
+  if (!s) return ""
+  const time = s === "nuevo" ? o.createdAt : o.times?.[s]
+  const next = flow[current + 1]
+  return `<p class="track-now" aria-hidden="true"><b>${esc(statusLabel(s, o.type))}</b>${time ? ` <time>${formatTime(time)}</time>` : ""}
+    ${next ? `<span>Sigue: ${esc(statusLabel(next, o.type))}</span>` : ""}</p>`
+}
+
 const reviewForm = (o) => `
-  <form class="review-form" data-review="${esc(o.id)}" style="display:grid;gap:.6rem;border-top:1px dashed var(--line);padding-top:1rem">
+  <form class="review-form" data-review="${esc(o.id)}">
     <b>¿Qué tal tu compra?</b>
     <div class="star-input" role="group" aria-label="Calificación">${[1, 2, 3, 4, 5].map(n =>
       `<button type="button" data-star="${n}" aria-pressed="${n <= 5}" aria-label="${n} estrella${n > 1 ? "s" : ""}">★</button>`).join("")}</div>

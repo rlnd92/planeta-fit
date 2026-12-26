@@ -1316,6 +1316,44 @@ body:has(.site-header.menu-open) .wa-float { display: none; }
     .pdp__buy { order: 1; }
 }
 
+/* ---------- SEGUIMIENTO DE PEDIDOS ---------- */
+.review-form { display: grid; gap: .6rem; border-top: 1px dashed var(--line); padding-top: 1rem; }
+.track-now { display: none; }
+.tracker > .badge { justify-self: start; }
+.track-items { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; font-size: .88rem; color: var(--muted); }
+.track-items li > span { color: var(--text); font-weight: 600; }
+.track-items small { font-family: var(--font-tag); font-size: .7rem; letter-spacing: .06em; }
+.track-items__total { display: flex; justify-content: space-between; gap: 1rem; padding-top: .45rem; margin-top: .15rem; border-top: 1px solid var(--line); }
+.track-items__total span { font-family: var(--font-tag); font-size: .7rem; font-weight: 500 !important; letter-spacing: .14em; text-transform: uppercase; color: var(--muted) !important; align-self: center; }
+.track-items__total b { color: var(--text); font-size: 1rem; }
+
+@media (max-width: 639px) {
+    .track-list { gap: .9rem; }
+    .tracker { padding: 1rem; gap: .85rem; }
+    .tracker__head { gap: .4rem; }
+    .tracker__head h3 { font-size: 1.15rem; }
+    .tracker__head .badge { font-size: .72rem; }
+
+    /* Pasos como barra horizontal de puntos conectados */
+    .track-steps { grid-auto-flow: column; grid-auto-columns: 1fr; padding: .35rem 0 0; }
+    .track-steps li { justify-content: center; padding: 0; }
+    .track-steps li:not(:last-child)::after {
+        top: 50%; bottom: auto; left: calc(50% + .65rem); width: calc(100% - 1.3rem); height: 2.5px;
+        transform: translateY(-50%);
+    }
+    .track-steps__label, .track-steps time {
+        position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+    }
+
+    /* Estado actual en grande debajo de la barra */
+    .track-now { display: grid; grid-template-columns: 1fr auto; gap: .15rem .75rem; align-items: baseline; }
+    .track-now b { font-size: 1.05rem; }
+    .track-now time { font-size: .8rem; color: var(--muted); }
+    .track-now span { grid-column: 1 / -1; font-family: var(--font-tag); font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+
+    .review-form .star-input button { min-width: 44px; min-height: 44px; }
+}
+
 /* Las coordenadas verticales solo caben cuando sobra margen a los lados */
 @media (max-width: 1319px) { .hero::after { display: none; } }
 /* En el móvil el header no necesita tanta altura */
