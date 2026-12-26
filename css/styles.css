@@ -1167,17 +1167,8 @@ body:has(.site-header.menu-open) .wa-float { display: none; }
    MÓVIL: puntos, filtros del catálogo, reseñas y ritmo entre secciones
    ====================================================== */
 .filters-toggle { display: none; }
-@media (max-width: 639px) {
-    /* Menos aire entre secciones */
-    .section:not(.about) { padding: 3rem 0; }
-    .section__head { margin-bottom: 1.4rem; }
-
-    /* Filas de chips que se deslizan: se desvanecen en el borde para avisar que hay más */
-    .cat-row, .gender-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 85%, transparent); }
-    .cat-row::-webkit-scrollbar, .gender-row::-webkit-scrollbar { display: none; }
-    .cat-row .chip, .gender-row .chip { flex: none; }
-    .cat-row .chip:last-child, .gender-row .chip:last-child { margin-right: 2rem; }
-
+/* Filtros plegados también en tablet: desplegados ocupaban 3 filas antes de los productos */
+@media (max-width: 859px) {
     /* Filtros plegados tras un botón; la búsqueda queda siempre a la vista */
     .toolbar { margin: 1rem 0 1.25rem; }
     .toolbar .filters-actions { order: 1; }
@@ -1195,6 +1186,18 @@ body:has(.site-header.menu-open) .wa-float { display: none; }
     .filters-toggle__count[hidden] { display: none; }
     .filters-actions { justify-content: flex-start; column-gap: 1.1rem; }
     .filters-actions #clear-filters { margin-left: auto; }
+}
+@media (max-width: 639px) {
+    /* Menos aire entre secciones */
+    .section:not(.about) { padding: 3rem 0; }
+    .section__head { margin-bottom: 1.4rem; }
+
+    /* Filas de chips que se deslizan: se desvanecen en el borde para avisar que hay más */
+    .cat-row, .gender-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 85%, transparent); }
+    .cat-row::-webkit-scrollbar, .gender-row::-webkit-scrollbar { display: none; }
+    .cat-row .chip, .gender-row .chip { flex: none; }
+    .cat-row .chip:last-child, .gender-row .chip:last-child { margin-right: 2rem; }
+
 
     /* Puntos: teléfono y botón en una línea, tarjeta de 10 círculos compacta */
     .points-card { gap: 1.4rem; }
@@ -1353,6 +1356,41 @@ body:has(.site-header.menu-open) .wa-float { display: none; }
 
     .review-form .star-input button { min-width: 44px; min-height: 44px; }
 }
+
+/* ---------- AJUSTES DE LA REVISIÓN: tablet y PC ---------- */
+/* Puntos en tablet: círculos al lado del texto, como en PC */
+@media (min-width: 640px) and (max-width: 859px) {
+    .points-card { grid-template-columns: 1.35fr 1fr; align-items: center; column-gap: 2rem; }
+    .points-card::after { right: 0; left: auto; }
+    /* el título trae su tamaño en línea en el HTML, por eso !important */
+    #points-title { font-size: 1.9rem !important; }
+}
+.points-accent { white-space: nowrap; }
+/* Los círculos se alinean a la derecha, con la leyenda "MIEMBRO · Nº 0000" */
+@media (min-width: 640px) { .points-grid { justify-self: end; width: 100%; } }
+/* Puntos en móvil: más espacio para el teléfono */
+@media (max-width: 639px) { .points-form .btn { letter-spacing: .08em; padding-inline: .75rem; } }
+
+/* Mis pedidos en PC: pasos a la izquierda, productos y total a la derecha */
+@media (min-width: 860px) {
+    .tracker { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 3rem; align-items: start; }
+    .tracker > * { grid-column: 2; }
+    .tracker > .tracker__head, .tracker > .review-form { grid-column: 1 / -1; }
+    .tracker > .track-steps, .tracker > .badge--st-cancelado { grid-column: 1; grid-row: 2 / span 3; }
+    .tracker > .track-items { padding-left: 1.5rem; border-left: 1px solid var(--line); }
+    .tracker > .badge { margin-left: 1.5rem; }
+}
+
+/* Footer en tablet: Visítanos y Síguenos a un lado, Horario al otro */
+@media (min-width: 600px) and (max-width: 799px) {
+    .site-footer .container:not(.footer-end) { grid-template-columns: 1fr 1fr; column-gap: 2.5rem; }
+    .site-footer .footer-col--visit { grid-column: 1; grid-row: 1; }
+    .site-footer .footer-col--social { grid-column: 1; grid-row: 2; }
+    .site-footer .footer-col--hours { grid-column: 2; grid-row: 1 / span 2; }
+}
+
+/* Ofertas en móvil: la lista de tallas cabe en una línea */
+@media (max-width: 639px) { .offer-grid .offer-sizes { font-size: .6rem; letter-spacing: .02em; } }
 
 /* Las coordenadas verticales solo caben cuando sobra margen a los lados */
 @media (max-width: 1319px) { .hero::after { display: none; } }

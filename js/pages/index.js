@@ -272,7 +272,7 @@ $("#load-more-btn").addEventListener("click", () => {
 // OFERTAS Y OUTFITS
 // ========================
 
-const offerSizesText = (p) => p.offerSizes?.length ? `Tallas en oferta: ${sortSizes(p.offerSizes).join(" · ")}` : ""
+const offerSizesText = (p) => p.offerSizes?.length ? `Tallas en oferta: ${sortSizes(p.offerSizes).join("\u00a0· ")}` : ""
 
 const offerCard = (p) => {
   const out = p.totalStock === 0
