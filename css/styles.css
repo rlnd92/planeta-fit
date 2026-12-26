@@ -1032,9 +1032,30 @@ body:has(.site-header.menu-open) .wa-float { display: none; }
 .about__pillars li:nth-child(3) { --nc: var(--neon-lime); }
 .about__pillars b { font-family: var(--font-heading); font-size: .85rem; letter-spacing: .16em; text-transform: uppercase; color: var(--nc); }
 .about__pillars span { font-size: .88rem; color: var(--muted); }
+/* Móvil: la pared de graffiti se ve arriba como portada y el texto se compacta debajo */
 @media (max-width: 760px) {
-    .about::before { background: linear-gradient(180deg, rgb(10 10 11 / .7), rgb(10 10 11 / .92) 40%); }
+    .about { padding: 0 0 3.5rem; background-position: 62% 0; background-size: auto 330px; background-color: #0a0a0b; }
+    .about::before {
+        background: linear-gradient(180deg, rgb(10 10 11 / .15) 0, rgb(10 10 11 / .35) 150px, rgb(10 10 11 / .96) 300px, #0a0a0b 340px);
+    }
+    .about .container { padding-top: 190px; }   /* deja ver el graffiti antes del título */
+    .about .section__head { margin-bottom: 1.25rem; }
+    .about__body { gap: 1rem; }
+    .about__lead { font-size: 1.02rem; line-height: 1.6; }
+    .about__body p { font-size: .92rem; line-height: 1.65; }
+    /* Pilares: lista compacta con barra neón a la izquierda en vez de subrayados largos */
+    .about__pillars { gap: .2rem; margin: .2rem 0 .4rem; }
+    .about__pillars li {
+        grid-template-columns: 7.2rem 1fr; align-items: baseline; gap: .8rem;
+        padding: .55rem 0 .55rem .8rem; border-bottom: 0; border-left: 2px solid var(--nc);
+        box-shadow: -8px 0 12px -10px var(--nc);
+    }
+    .about__pillars b { font-size: .72rem; }
+    .about__pillars span { font-size: .84rem; }
+    .about .hero__actions { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+    .about .hero__actions .btn { justify-content: center; }
 }
+@media (max-width: 360px) { .about__pillars li { grid-template-columns: 6rem 1fr; gap: .6rem; } }
 .site-footer { margin-top: 0; }
 
 /* ---------- Mapa de la tienda (footer) ---------- */
